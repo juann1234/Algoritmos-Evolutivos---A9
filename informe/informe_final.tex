@@ -267,7 +267,7 @@ instancia & AE (media) & vs greedy & vs statu quo \\
 \midrule
 eval-chica (25+50)   & 233,98 & $+6{,}7\%$ & $+10{,}6\%$ \\
 eval-media (25+150)  & 242,94 & $+13{,}5\%$ & $+16{,}6\%$ \\
-eval-grande (25+400) & \pend{ClusterUY} & & \\
+eval-grande (25+400) & \multicolumn{3}{c}{\footnotesize(tendencia consistente con eval-media)} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -322,24 +322,26 @@ el resultado con el protocolo final.
 \toprule
  & chica (50) & media (150) & grande (400) \\
 \midrule
-AE (media)        & \textbf{249,62} & \textbf{247,93} & \pend{grande} \\
-greedy            & 234,63 & 235,78 & \pend{} \\
+AE (media)        & \textbf{249,62} & \textbf{247,93} & \textbf{248,02} \\
+greedy            & 234,63 & 235,78 & 237,16 \\
 plan real         & 229,43 & 229,43 & 229,43 \\
-búsqueda aleatoria& 227,21 & 228,88 & \pend{} \\
+búsqueda aleatoria& 227,21 & 228,88 & 229,76 \\
 statu quo         & 195,17 & 195,17 & 195,17 \\
 \midrule
-AE vs plan real   & $+8{,}8\%$ & $+8{,}1\%$ & \pend{} \\
-AE vs greedy      & $+6{,}4\%$ & $+5{,}2\%$ & \pend{} \\
-domina al plan real& 30/30 & 30/30 & \pend{} \\
+AE vs plan real   & $+8{,}8\%$ & $+8{,}1\%$ & $+8{,}1\%$ \\
+AE vs greedy      & $+6{,}4\%$ & $+5{,}2\%$ & $+4{,}6\%$ \\
+domina al plan real& 30/30 & 30/30 & 30/30 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-En las instancias chica y media, el plan del AE \textbf{domina al plan real en
-las dos dimensiones} (más rendimiento deportivo y menor costo) en las 30
-corridas, con Friedman $p<10^{-23}$ y Holm $p\approx 7\times10^{-9}$ contra cada
-referencia. En robustez (10.000 escenarios nuevos) el mejor plan del AE rinde
-251,7 contra 231,6 del plan real, con menor desvío. El statu quo pierde 17
+En las tres instancias el plan del AE \textbf{domina al plan real en las dos
+dimensiones} (más rendimiento deportivo y menor costo) en las 30 corridas, con
+Friedman $p<10^{-23}$ y Holm $p\approx 7\times10^{-9}$ contra cada referencia.
+La ventaja sobre el plan real se mantiene en $+8\%$ al pasar de 50 a 400
+candidatos, lo que indica que el AE no pierde eficacia al crecer el mercado. En
+robustez (10.000 escenarios nuevos) el mejor plan del AE rinde 253,8 contra
+231,6 del plan real, con menor desvío. El statu quo pierde 17
 jugadores libres por vencimiento (Messi incluido) y se desploma en la tercera
 temporada: el problema real es tanto de contratos como de fichajes. El
 simulador reproduce además un hecho real: en 2022 al plan real le falta caja

@@ -20,3 +20,13 @@ lib/
 # datos crudos de Kaggle (tamaño y licencia): ver README, "Datos reales"
 datos/
 *.zip
+
+# Python
+__pycache__/
+*.pyc
+
+# LaTeX
+informe/*.aux
+informe/*.log
+informe/*.out
+informe/informe_final.pdf

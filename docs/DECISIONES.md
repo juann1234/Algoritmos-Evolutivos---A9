@@ -105,8 +105,8 @@ que decirlo así.**
 `pom.xml` declara `jmetal-core` y `jmetal-algorithm` 5.10 desde Maven
 Central y usa `src/` como carpeta de fuentes, así que no hubo que mover
 ningún archivo de Juan. `compilar.sh` usa Maven si está disponible; si no,
-los `.jar` que haya en `lib/` (que no se commitea). En el entorno del Claude
-de Alen Maven Central está bloqueado: ahí los `.jar` se compilaron desde el
+los `.jar` que haya en `lib/` (que no se commitea). En la máquina de Alen
+Maven Central estaba bloqueado: ahí los `.jar` se compilaron desde el
 código fuente de jMetal en el tag `jmetal-5.10` (GitHub) más Apache Commons
 en las versiones que pide jMetal. La consigna prohíbe incluir el código del
 framework, por eso nada de eso entra al repo.

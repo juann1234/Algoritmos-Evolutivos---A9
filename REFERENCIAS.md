@@ -48,7 +48,7 @@ Todas las rutas son relativas a `src/ae/plantel/`.
 | §III-B common random numbers | `Escenario.java`, `Aleatorio.java`; `AlgoritmoEvolutivo.Corrida.rotarEscenarios`; `jmetal/AGPlantel.reproduction`, `jmetal/NSGAIIPlantel.reproduction` | ✅ | |
 | §III-B reevaluación de la élite | `AlgoritmoEvolutivo.java` · `bucleGeneracional`; `jmetal/AGPlantel.replacement`; `jmetal/NSGAIIPlantel.replacement` (padres) | ✅ | |
 | §III-B N creciente | — | reemplazado | por la selección final en dos etapas (M3) |
-| §III-C inicialización | `Operadores.java` · `poblacionInicial` (usada también por `AGPlantel` y `NSGAIIPlantel`) | 🟨 | sin siembra golosa (D-A3) |
+| §III-C inicialización | `Operadores.java` · `poblacionInicial` (usada también por `AGPlantel` y `NSGAIIPlantel`) | ✅ | sin siembra golosa, decisión justificada en D-A3 |
 | §III-C selección por torneo de tamaño 3 | `Operadores.java` · `torneo`; `jmetal/OperadoresJMetal.Torneo` | ✅ | |
 | §III-C selección proporcional con escalado | `jmetal/OperadoresJMetal.ProporcionalEscalada` (ruleta con punteros equiespaciados); `Config.seleccion` | ✅ | comparada en `jmetal/CompararOperadores`: peor que torneo |
 | §III-C cruzamiento uniforme a nivel de gen + reales | `Operadores.java` · `cruzar`; `jmetal/OperadoresJMetal.Cruzamiento` | ✅ | aritmético en lugar de BLX-α |
@@ -57,7 +57,7 @@ Todas las rutas son relativas a `src/ae/plantel/`.
 | §III-C reemplazo generacional con elitismo | `jmetal/AGPlantel.java` (motor de los experimentos); `AlgoritmoEvolutivo.java` · `bucleGeneracional` (referencia) | ✅ | equivalencia validada (`jmetal/ValidarEquivalenciaJMetal`) |
 | §IV-A instancias con datos públicos | `herramientas/preparar_instancias.py`; `InstanciasReales.cargar`; `instancias/barcelona-2020-*.csv` | ✅ | D-J4 |
 | §IV-A calibración de valor, salario y evolución | `herramientas/calibrar.py`; `Parametros.calibrados()` | ✅ | D-J2, D-J3, D-J6 |
-| §IV-B(1) plan real del club | `instancias/plan_real_barcelona.csv`; `InstanciasReales.planReal`; `EvaluarCasoReal`; en el protocolo final: `jmetal/CompararReferencias` (referencia con desglose f₁/f₂) y `jmetal/ExperimentoMO` (ubicación respecto de los frentes) | ✅ | P29 (D-A18); falta la corrida completa (P23) |
+| §IV-B(1) plan real del club | `instancias/plan_real_barcelona.csv`; `InstanciasReales.planReal`; `EvaluarCasoReal`; en el protocolo final: `jmetal/CompararReferencias` (referencia con desglose f₁/f₂) y `jmetal/ExperimentoMO` (ubicación respecto de los frentes) | ✅ | P29 (D-A18) |
 | §III-B aumento progresivo de N | `AlgoritmoEvolutivo.Config.replicasMin`/`replicasMax`; `CompararVariantes` (variante `ncreciente`) | ✅ | evaluado y no adoptado: empata con N = 10 fijo (D-J1) |
 | §III-C comparación con estado estacionario | `AlgoritmoEvolutivo.java` (gap = 2/P); `CompararVariantes.java` | ✅ | repetida en instancias de configuración (P25) |
 | §III-C parada: 40.000 evaluaciones | `AlgoritmoEvolutivo.Config.maxEvaluaciones`; `jmetal/AGPlantel.isStoppingConditionReached` | ✅ | |
@@ -74,7 +74,8 @@ Todas las rutas son relativas a `src/ae/plantel/`.
 |---|---|---|---|
 | §IV-A tres instancias (50, 150, 400 candidatos) | sintéticas: `GeneradorInstancias.evaluacion`; reales: `instancias/barcelona-2020-{chica,media,grande}.csv`; ambas por nombre en `jmetal/ExperimentoMO.instancia` | ✅ | las reales usan `Parametros.calibrados()` (`ExperimentoMO.parametros`) |
 | §IV-A instancias de configuración separadas | `GeneradorInstancias.java` · `configuracion` | ✅ | |
-| §IV-A diseño factorial 3×3×3, 30 corridas | `Experimentos.java` | 🟨 | hecho; falta correrlo (P19) |
+| entrega: archivos de las instancias | `ExportarInstancias.java` → `instancias/sinteticas/*.csv`; reales en `instancias/` | ✅ | verificado en `validar.sh` (mismo fitness que la instancia generada) |
+| §IV-A diseño factorial 3×3×3 | `Experimentos.java` | ✅ | corrido con 24.000 evaluaciones y 10 corridas (D-A19); `resultados/factorial_configuracion.txt` |
 | §IV-A Shapiro-Wilk → ANOVA / Kruskal-Wallis, Friedman | `Estadistica.java` · `shapiroWilk`, `anova`, `kruskalWallis`, `friedman`; usado en `Experimentos.java` | ✅ | Lilliefors queda como control (D-A5) |
 | §IV-A estudio del número de réplicas N | `jmetal/EstudioReplicas.java` | ✅ | D-A13 |
 | §IV-B(2) óptimo exacto en micro-instancias | `OptimoExacto.java` · `enumerar`; `Operadores.proyectarAGrilla`; `jmetal/GapMicroInstancias.java` (3 micro-instancias de 5 jugadores, 30 corridas) | ✅ | escenarios fijos para el GAP (D-A15) |
@@ -82,7 +83,7 @@ Todas las rutas son relativas a `src/ae/plantel/`.
 | §IV-B(4) búsqueda aleatoria con igual presupuesto | `AlgoritmoEvolutivo.java` · `busquedaAleatoria` | ✅ | |
 | §IV-B comparación NSGA-II vs agregación (Tema 10) | `jmetal/ExperimentoMO.java` | ✅ | no estaba en el informe: ver D-A9 |
 | §IV-B(5) statu quo | `Cromosoma.java` · `statuQuo` | ✅ | |
-| §IV-B % de mejora y GAP | `jmetal/CompararReferencias.java` (% de mejora, R corridas); `OptimoExacto` (GAP) | ✅ | falta correrla completa (P19) |
+| §IV-B % de mejora y GAP | `jmetal/CompararReferencias.java` (% de mejora, R corridas); `OptimoExacto` (GAP) | ✅ | |
 | §IV-B t / Mann-Whitney por referencia, Friedman + Holm | `Estadistica.java` · `tStudent`, `mannWhitney`, `wilcoxon`, `friedman`, `holm`, `difiereCriterioTema12`; usados en `jmetal/CompararReferencias.java` | ✅ | |
 | §IV-C mejor, media, mediana, desvío; % factibles | `Experimentos.java`, `Evaluador.Fitness` | ✅ | |
 | §IV-C robustez con 10.000 simulaciones | `jmetal/CompararReferencias.robustez` | ✅ | media, desvío, P5 y P95 de U |
@@ -91,7 +92,7 @@ Todas las rutas son relativas a `src/ae/plantel/`.
 | §IV-C tiempo de ejecución | `AlgoritmoEvolutivo.Resultado.segundos`; media y desvío en `jmetal/CompararReferencias` | ✅ | |
 | §IV-C evaluaciones hasta percentiles de la mejor | `jmetal/CompararReferencias.evaluacionesHasta` | ✅ | 50, 90 y 99% de la mejora |
 | §IV-C speedup del esquema paralelo | `jmetal/ExperimentoIslas.java` | ✅ | aquí con 2 núcleos; barrido completo en ClusterUY |
-| §IV-C documentar plataforma | `docs/VALIDACION.md` (entorno) | 🟨 | completar en el informe final |
+| §IV-C documentar plataforma | informe final, §IV (Plataforma); `docs/VALIDACION.md` (entorno) | ✅ | |
 
 ## Validación (no está en el informe; sostiene los resultados)
 

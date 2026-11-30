@@ -1,10 +1,10 @@
 # Resultados obtenidos (material para el informe final)
 
-Todo lo que hay hasta ahora, con su fuente. **Preliminar** quiere decir que
-se corrió con presupuesto o corridas reducidas en una máquina de 2 núcleos;
-la versión definitiva va en ClusterUY (`herramientas/clusteruy.sh`,
-PENDIENTES P23). Todos los fitness están revaluados con N = 200 sobre
-escenarios de validación.
+Todos los resultados, con su fuente. **Preliminar** quiere decir que se corrió
+con presupuesto o corridas reducidas en una máquina de 2 núcleos; los
+definitivos del caso real (30 corridas, 120.000 evaluaciones) están en la
+sección 11 y son los del informe. Todos los fitness están revaluados con
+N = 200 sobre escenarios de validación.
 
 Figuras: `docs/figuras/` (regenerar con `python3 herramientas/graficos.py`).
 
@@ -12,13 +12,13 @@ Figuras: `docs/figuras/` (regenerar con `python3 herramientas/graficos.py`).
 
 ## 1. El AE contra las técnicas de referencia (§IV-B) · preliminar
 
-`CompararReferencias 24000 10` (N = 10). Fuente: `resultados/comparacion_preliminar.txt`.
+`CompararReferencias 24000 10` (N = 10). Fuentes: `resultados/comparacion_preliminar.txt` (chica y media) y `resultados/comparacion_eval-grande.txt`.
 
 | instancia | AE media ± sd (mejor) | aleatoria | greedy | statu quo | mejora vs greedy | mejora vs statu quo |
 |---|---|---|---|---|---|---|
 | eval-chica (25 + 50) | 233,98 ± 0,87 (235,37) | 211,60 | 219,35 | 211,60 | +6,7% | +10,6% |
 | eval-media (25 + 150) | 242,94 ± 4,43 (248,04) | 208,45 | 214,08 | 208,29 | +13,5% | +16,6% |
-| eval-grande (25 + 400) | pendiente (ClusterUY) | | | | | |
+| eval-grande (25 + 400) | 218,47 ± 2,54 (221,88) | 183,22 | 197,30 | 180,45 | +10,7% | +21,1% |
 
 - Tests: AE vs aleatoria significativo (t de Welch / Mann-Whitney según
   Shapiro); AE vs greedy y vs statu quo: Wilcoxon de una muestra p = 0,002

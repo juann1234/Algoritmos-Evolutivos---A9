@@ -1,0 +1,25 @@
+Instancia 'barcelona-2020-chica': 25 propios / 50 candidatos | edad media 26.0 | nivel medio 81.8 | masa salarial 226.6M de un tope de 249.3M | presupuesto 150.0M
+Parámetros calibrados (D-J2) | presupuesto por corrida: 24000 evaluaciones | 30 corridas por técnica | betas [0.0, 0.004, 0.01, 0.02, 0.04, 0.1]
+
+======================================================================================
+Frente de referencia: 66 puntos no dominados (unión de 60 frentes)
+======================================================================================
+métrica     NSGA-II media±sdagregación media±sd    mejor NSGA  mejor agreg.  test (protocolo del curso)
+RHV            0.8900±0.0431     0.6245±0.0383        0.9612        0.7005  t Welch p = 0.0000 (significativa)
+spread         0.7415±0.0717     0.6702±0.0751        0.6077        0.5475  Mann-Whitney p = 0.0002 (significativa)
+GD             0.0097±0.0044     0.0650±0.0092        0.0029        0.0489  t Welch p = 0.0000 (significativa)
+puntos        31.2333±6.0383     5.2000±0.6644       43.0000        6.0000  Mann-Whitney p = 0.0000 (significativa)
+segundos      12.3059±0.4162    11.8327±0.3523       11.7021       11.4033  Mann-Whitney p = 0.0000 (significativa)
+
+======================================================================================
+Plan mono-objetivo (β = 0.010, el del modelo) respecto del frente de NSGA-II de la misma semilla
+======================================================================================
+  dominado por el frente de NSGA-II en 19 de 30 corridas; distancia media al frente de referencia (normalizada) 0.0604
+
+======================================================================================
+Planes de referencia respecto de los frentes (f1 utilidad deportiva, f2 costo neto)
+======================================================================================
+  statu_quo  f1 =   193.07  f2 =    205.78 | dominado por el frente de NSGA-II en 30 de 30 corridas, por el de la agregación en 30 de 30; por el de referencia: sí
+  plan_real  f1 =   224.94  f2 =    230.91 | dominado por el frente de NSGA-II en 30 de 30 corridas, por el de la agregación en 30 de 30; por el de referencia: sí
+  escrito resultados/mo_barcelona-2020-chica_metricas.csv
+  escrito resultados/mo_barcelona-2020-chica_frentes.csv

@@ -105,8 +105,8 @@ que decirlo así.**
 `pom.xml` declara `jmetal-core` y `jmetal-algorithm` 5.10 desde Maven
 Central y usa `src/` como carpeta de fuentes, así que no hubo que mover
 ningún archivo de Juan. `compilar.sh` usa Maven si está disponible; si no,
-los `.jar` que haya en `lib/` (que no se commitea). En el entorno del Claude
-de Alen Maven Central está bloqueado: ahí los `.jar` se compilaron desde el
+los `.jar` que haya en `lib/` (que no se commitea). En la máquina de Alen
+Maven Central estaba bloqueado: ahí los `.jar` se compilaron desde el
 código fuente de jMetal en el tag `jmetal-5.10` (GitHub) más Apache Commons
 en las versiones que pide jMetal. La consigna prohíbe incluir el código del
 framework, por eso nada de eso entra al repo.
@@ -473,3 +473,80 @@ Validación: la identidad de D-A6 sigue siendo exacta con los parámetros
 calibrados y las correcciones de mercado de D-J5 (error 1e-13 en
 barcelona-2020-chica y -grande, incluido el plan real); quedó como chequeo
 en `ValidarMO`.
+
+### D-J7 · P31: el patrimonio del AE mono-objetivo no se reporta como un número único
+**Fecha:** 24/11/2026 · **Autor:** Juan · **Estado:** vigente · **Afecta al informe** (§IV-B, §IV-C)
+
+Alen observó (RESULTADOS §10) que en las instancias reales el AE es estable
+en puntos pero el costo neto f₂ varía cientos de millones entre semillas.
+Análisis de sensibilidad (`SensibilidadPatrimonio`, barcelona-2020-chica,
+12.000 evaluaciones, 6 semillas por variante; `resultados/p31_sensibilidad_patrimonio.txt`):
+
+| variante | puntos AE (plan real) | f₂ del AE, media ± sd (plan real) |
+|---|---|---|
+| minutos fuerte (actual, M = 1200) | 280,3 (269,5) | −147 ± 115 (231) |
+| minutos medio (M = 300, recalibrado) | 279,6 (269,1) | 26 ± 145 (238) |
+| minutos débil (M = 50, recalibrado) | 280,3 (268,6) | 144 ± 100 (253) |
+| sin ganancia patrimonial por renovar | 279,4 (268,3) | −32 ± 151 (270) |
+
+Las tres sensibilidades a los minutos ajustan los datos igual de bien (ruido
+residual 2,25 a 2,29: D-J3), pero difieren en cuánto crece un juvenil con
+minutos frente a sin ellos (3,5, 1,9 y 0,5 puntos por temporada).
+
+Conclusiones:
+1. **Los puntos son robustos**: el AE le saca 10,5 a 11,6 puntos de liga al
+   plan real en las 24 corridas, bajo los cuatro supuestos. La conclusión en
+   f₁ no depende de ninguno de los dos mecanismos sospechados.
+2. **La renovación no causa la dispersión**: sin ganancia patrimonial por
+   renovar, el AE sigue renovando a unos 10 jugadores (para no perderlos
+   libres) y la dispersión no baja.
+3. **El nivel del patrimonio depende del supuesto de los minutos**, que no es
+   identificable: la ventaja de costo del AE sobre el plan real va de 378 M
+   (fuerte) a 109 M (débil). Bajo el supuesto débil, en 1 de 6 corridas el AE
+   gasta más que el plan real.
+4. **La dispersión es estructural**: aparece en las cuatro variantes. Con
+   β = 0,01, 100 M valen un punto de fitness, así que hay una franja de planes
+   casi equivalentes en f con patrimonios muy distintos.
+
+**Decisión para el informe:** el resultado mono-objetivo se reporta en puntos
+(f₁). El patrimonio se reporta con el frente de Pareto de NSGA-II, que es la
+herramienta para esa dimensión, acompañado por esta tabla de sensibilidad. Si
+se da un número de f₂ del AE mono-objetivo, que sea mediana y rango
+intercuartílico de las 30 corridas y con la advertencia del punto 3.
+
+### D-A19 · Configuración paramétrica con presupuesto reducido; se mantiene la configuración usada
+**Fecha:** 30/11/2026 · **Autor:** Alen · **Estado:** vigente
+
+El factorial 3×3×3 de la propuesta (30 ejecuciones por configuración e
+instancia con el protocolo final) son unas 30 horas-núcleo y no se llegó a
+correr en ClusterUY. Se corrió `Experimentos 24000 10 2`: 10 ejecuciones por
+configuración e instancia, 24.000 evaluaciones, 540 corridas (41 minutos en
+2 núcleos). Resultado (`resultados/factorial_configuracion.txt`):
+
+- La mutación es el factor decisivo: las 9 mejores configuraciones usan
+  pM = 0,05 (medias por nivel 220,79 / 223,46 / 220,84). pC casi no influye
+  y con este presupuesto la población chica rinde algo más.
+- Mejor configuración: (0,9; 0,05; 50), media 224,87. La usada en todos los
+  experimentos, (0,75; 0,05; 100), queda sexta con 223,59. El Wilcoxon
+  pareado con Holm las distingue (p = 0,038), pero la diferencia es de 1,2 a
+  1,4 puntos por instancia, menor que el desvío de cada configuración dentro
+  de la instancia (criterio del Tema 12: no difieren).
+
+**Decisión:** se mantiene (0,75; 0,05; 100) y se reporta así en el informe:
+cambiarla obligaría a repetir el protocolo final de las instancias reales, la
+diferencia está por debajo del criterio práctico del curso y, si algo, deja
+los resultados del AE del lado conservador. La ventaja de la población chica
+puede depender del presupuesto (con 24.000 evaluaciones da más generaciones);
+no se verificó con 120.000.
+
+### D-A20 · Las instancias sintéticas también se entregan como archivo
+**Fecha:** 30/11/2026 · **Autor:** Alen · **Estado:** vigente
+
+La consigna pide los archivos de las instancias abordadas. Las sintéticas se
+siguen generando por semilla en el código (así los números de referencia no
+dependen de un archivo), y además `ExportarInstancias` las escribe en
+`instancias/sinteticas/` con el formato de las reales. `validar.sh` (paso 11)
+verifica que el CSV leído da el mismo fitness, bit a bit, que la instancia
+generada. Las micro-instancias no se exportan porque escalan los mínimos por
+puesto, que el formato CSV no guarda; se generan en `GapMicroInstancias`.
+

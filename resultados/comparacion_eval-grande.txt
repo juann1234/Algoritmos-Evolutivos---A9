@@ -1,0 +1,41 @@
+
+============================================================================================
+Instancia 'eval-grande': 25 propios / 400 candidatos | edad media 25.4 | nivel medio 76.5 | masa salarial 31.5M de un tope de 39.3M | presupuesto 120.0M
+Presupuesto: 24000 evaluaciones por corrida con N = 10, 10 corridas por técnica estocástica
+Parámetros: por defecto (β = 0.050)
+============================================================================================
+técnica                  mejor     media   mediana   desvío seg (media)    seg (sd)
+AE (jMetal)             221.88    218.47    218.76     2.54        56.9         9.0
+búsqueda aleatoria      186.57    183.22    182.75     1.86        55.4         8.9
+greedy                  197.30         —         —        —        95.5           —   (33991 evaluaciones)
+statu quo               180.45         —         —        —           —           —
+
+  % de mejora del AE (media) = [f(AE) - f(OT)] / f(OT):
+    sobre la aleatoria:    +19.23%
+    sobre greedy:          +10.73%
+    sobre statu quo:       +21.06%
+
+  Desglose (f1 = utilidad deportiva, a maximizar; f2 = costo neto en M, a minimizar):
+    plan                          f1          f2 puntos (3 t.)
+    AE (jMetal)               198.43     -222.70         235.6   (media de 10 corridas)
+    greedy                    181.85     -121.81         216.4
+    statu quo                 162.28     -166.20         193.0
+
+  Tests (alfa = 0,05):
+    AE vs aleatoria: t Welch p = 0.0000 (significativa)
+    AE vs greedy:    Wilcoxon de una muestra p = 0.001953; criterio Tema 12: difieren
+    AE vs statu quo: Wilcoxon de una muestra p = 0.001953; criterio Tema 12: difieren
+    Friedman (AE, aleatoria, greedy, statu quo): chi2 = 30.00, p = 1.38e-06; rangos medios 1.00 / 3.00 / 2.00 / 4.00
+    post-hoc de Holm (Wilcoxon pareado por semilla): AE-aleatoria 0.005859, AE-greedy 0.005859, AE-statu quo 0.005859
+
+  Robustez con 10000 simulaciones (escenarios nuevos):
+    plan                     U media  U desvío      U P5     U P95
+    mejor plan del AE         225.21      5.98    213.45    233.66
+    greedy                    199.71      4.98    190.96    207.17
+    statu quo                 182.36      4.02    174.94    188.27
+
+  Evaluaciones hasta alcanzar una fracción de la mejora final del AE (mejor de la generación, escenarios de búsqueda):
+     50%: media     3936  desvío    1771
+     90%: media    13305  desvío    2497
+     99%: media    19280  desvío    3380
+  datos crudos en resultados/comparacion_eval-grande.csv

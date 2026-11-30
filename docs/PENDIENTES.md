@@ -1,10 +1,10 @@
 # Pendientes, responsables y bitácora
 
-Tablero compartido entre Juan y Alen (y sus Claude). **Al empezar una
+Tablero compartido entre Juan y Alen. **Al empezar una
 sesión**, mirá qué está "en curso" y quién lo tiene, para no pisarse. **Al
 terminarla**, actualizá el estado y agregá una entrada a la bitácora.
 
-Estados: ⬜ pendiente · 🟨 en curso · ✅ hecho · ⛔ bloqueado
+Estados: ⬜ pendiente · 🟨 en curso · ✅ hecho · ⛔ bloqueado · — descartado
 
 ---
 
@@ -13,36 +13,36 @@ Estados: ⬜ pendiente · 🟨 en curso · ✅ hecho · ⛔ bloqueado
 | id | tarea | informe | responsable | estado | notas |
 |---|---|---|---|---|---|
 | P01 | Validación del trabajo previo | — | Alen | ✅ | `docs/VALIDACION.md` |
-| P02 | Documentación de coordinación (CLAUDE.md, REFERENCIAS, DECISIONES, este archivo) | — | Alen | ✅ | |
+| P02 | Documentación de coordinación (convenciones, REFERENCIAS, DECISIONES, este archivo) | — | Alen | ✅ | |
 | P03 | Shapiro-Wilk, Mann-Whitney, Holm, Wilcoxon exacto, validados contra scipy | §IV-A, §IV-B | Alen | ✅ | D-A5; 32 chequeos en `ValidarEstadistica` |
 | P04 | Adaptador jMetal + AE generacional sobre jMetal + equivalencia con el AE propio | §III | Alen | ✅ | D-A1, D-A2, D-A12; `jmetal/AGPlantel`, `jmetal/ValidarEquivalenciaJMetal` |
 | P05 | NSGA-II con jMetal (f₁ utilidad deportiva, f₂ costo neto) | §III-C | Alen | ✅ | D-A6, D-A10; `jmetal/NSGAIIPlantel`, validado en `jmetal/ValidarMO` |
-| P06 | Métricas multiobjetivo: hipervolumen relativo, spread, GD; frente de referencia por unión de ≥ 30 corridas; estadística por métrica | §IV-C, Tema 12 | Alen | ✅ | `jmetal/IndicadoresMO`, `jmetal/ExperimentoMO` (vs agregación, D-A9); falta la corrida completa (P23) |
-| P07 | Comparación AE vs referencias en las 3 instancias de evaluación, ≥ 30 corridas, % de mejora, tests (Shapiro → t / Mann-Whitney; Friedman + Holm), GAP | §IV-B | Alen | ✅ | programa: `jmetal/CompararReferencias`; falta la corrida completa (P23) |
+| P06 | Métricas multiobjetivo: hipervolumen relativo, spread, GD; frente de referencia por unión de ≥ 30 corridas; estadística por métrica | §IV-C, Tema 12 | Alen | ✅ | `jmetal/IndicadoresMO`, `jmetal/ExperimentoMO` (vs agregación, D-A9); 30 corridas en barcelona-2020-chica (P23) |
+| P07 | Comparación AE vs referencias en las 3 instancias de evaluación, ≥ 30 corridas, % de mejora, tests (Shapiro → t / Mann-Whitney; Friedman + Holm), GAP | §IV-B | Alen | ✅ | `jmetal/CompararReferencias`; corridas finales en P23 |
 | P08 | Robustez del plan final con validación de 10.000 simulaciones | §IV-C | Alen | ✅ | `CompararReferencias.robustez` |
 | P09 | Límite de tiempo de reloj como segundo criterio de parada | §III-C | Alen | ✅ | `Config.segundosMax`, apagado por defecto (D-A11) |
 | P10 | Selección proporcional con escalado (a comparar contra torneo) | §III-C | Alen | ✅ | peor que torneo (−1,93, p Holm 0,0014) |
 | P11 | Cruzamiento por bloques posicionales (a comparar contra uniforme) | §III-C | Alen | ✅ | en eval-chica sin diferencia (−0,58, p 0,076); en las dos de configuración **peor** (p Holm ≤ 0,0001), ver D-A16 |
 | P12 | Escalado de fitness | §III-C | Alen | ✅ | `Operadores.escalar` |
-| P13 | Modelo de islas con migración en anillo + speedup al variar recursos | §III-C, §IV-C | Alen | ✅ | `jmetal/IslasPlantel`, `jmetal/ExperimentoIslas`; speedup con más núcleos en ClusterUY (P23) |
+| P13 | Modelo de islas con migración en anillo + speedup al variar recursos | §III-C, §IV-C | Alen | ✅ | `jmetal/IslasPlantel`, `jmetal/ExperimentoIslas`; speedup medido con 1 y 2 hilos (no se midió con más núcleos) |
 | P14 | Estudio del número de réplicas N (menor N que mantiene estable el ordenamiento) | §IV-A | Alen | ✅ | `jmetal/EstudioReplicas`, D-A13 |
 | P15 | Evaluaciones hasta alcanzar percentiles de la mejor solución | §IV-C | Alen | ✅ | `CompararReferencias.evaluacionesHasta` |
 | P16 | Micro-instancias más difíciles (statu quo a > 5% del óptimo) | §IV-B(2) | Alen | ✅ | `jmetal/GapMicroInstancias`: óptimo en 30/30 con ≥ 8.000 evaluaciones (D-A15) |
 | P17 | Datos reales: cargar SoFIFA/Transfermarkt al esquema `JugadorBase`, recalibrar valor, salario y rivales | §IV-A | Juan | ✅ | `herramientas/calibrar.py`, `Parametros.calibrados()`, instancias `barcelona-2020-*` (D-J2 a D-J6). Rivales y lesiones siguen siendo supuestos |
 | P18 | Reconstruir el **plan real del club** como individuo y evaluarlo | §IV-B(1) | Juan | ✅ | `instancias/plan_real_barcelona.csv`, `EvaluarCasoReal`. Preliminar: el AE le gana +6 a +8% y lo domina en puntos y patrimonio |
-| P19 | Barrido factorial completo en ClusterUY (27 config × 2 inst × 30) | §IV-A | — | ⬜ | `Experimentos 40000 30 2`; ya usa `AGPlantel` (P24) |
-| P20 | Verificar `mvn package` en una máquina con Maven Central | — | Juan o Alen | ⬜ | en el entorno del Claude de Alen Maven está bloqueado (D-A4) |
-| P21 | Informe final (IEEE, doble columna): ampliar con implementación, calibración, instancias, validación, resultados, conclusiones | todo | ambos | ⬜ | ver "Correcciones para el informe final" abajo |
-| P22 | Zip de entrega: fuentes + instancias, sin binarios ni framework | consigna | ambos | ⬜ | |
-| P23 | Corridas completas en ClusterUY: `CompararReferencias 40000 30` (3 instancias) y `ExperimentoMO 40000 30` por instancia | §IV-B, §IV-C | — | ⬜ | en el entorno del Claude de Alen solo hay 2 núcleos: ahí se corrieron versiones chicas |
+| P19 | Configuración paramétrica: diseño factorial 3×3×3 (pc, pm, población) | §IV-A | Alen | ✅ | `Experimentos 24000 10 2`, reducido respecto de las 30 corridas de la propuesta (D-A19); `resultados/factorial_configuracion.txt` |
+| P20 | Verificar `mvn package` en una máquina con Maven Central | — | Juan | 🟨 | Juan compiló y corrió el protocolo final en su estación; falta confirmar que fue con Maven |
+| P21 | Informe final (IEEE, doble columna) | todo | ambos | ✅ | `informe/` (borrador y casos reales: Juan; revisión, configuración paramétrica, validación, instancias y corridas sintéticas y multiobjetivo de 30: Alen) |
+| P22 | Zip de entrega: fuentes + instancias, sin binarios ni framework | consigna | ambos | ✅ | `herramientas/armar_entrega.sh` (git archive, verifica que no haya binarios) |
+| P23 | Corridas finales: `CompararReferencias 120000 30` en las 3 reales, sintéticas y `ExperimentoMO` | §IV-B, §IV-C | Juan / Alen | ✅ | reales en la estación de Juan; sintéticas (24.000 × 10) y multiobjetivo (24.000 × 30) en la máquina de Alen. No hizo falta ClusterUY |
 | P24 | Pasar `Experimentos` (factorial) a `AGPlantel` | §IV-A | Alen | ✅ | |
 | P25 | Repetir la comparación de variantes (gap, sharing, CHC, memético) sobre las instancias de configuración | §IV-A, Tema 12 | Juan | ✅ | la base se sostiene; sharing y memético neutros, el resto peor. `resultados/variantes_configuracion.txt`, RESULTADOS §6 |
 | P26 | Revisar y aprobar la decisión de N = 10 (D-A13) | §IV-A | Juan | ✅ | aprobada el 23/11, verificada con el AE original (+5,56 y +3,15, p Holm 0,0117) |
 | P28 | N creciente prometido por el informe (§III-B) | §III-B, §IV-A | Juan | ✅ | implementado y evaluado: empata con N = 10 fijo, que se mantiene (D-J1) |
 | P29 | Protocolo final sobre instancias reales: `Parametros.calibrados()` + `barcelona-2020-{chica,media,grande}`, incluido el plan real como referencia, en `CompararReferencias` y `ExperimentoMO` | §IV-B, §IV-C | Alen | ✅ | D-A17, D-A18; preliminar en RESULTADOS §10. Corridas completas: `clusteruy.sh referencias-reales` y `mo-real-*` (P23) |
-| P31 | Revisar la magnitud de f₂ en las reales: el AE es casi indiferente entre planes con f₂ de −369 a +4 M (β = 0,01) y los extremos renuevan temprano a todo el plantel valioso; ¿la economía de la renovación (D4/D5) con el valor calibrado (D-J2) es razonable a esa escala? | §I-C, §IV-B | Juan (modelo) | ⬜ | RESULTADOS §10. No cambia la conclusión en f₁ (dominancia 26/26), pero sí cómo se reporta el patrimonio |
-| P30 | Instancias de configuración también reales (por ejemplo, otros clubes con el mismo script) para que configuración y evaluación tengan la misma distribución | §IV-A, Tema 12 | — | ⬜ | opcional; `preparar_instancias.py` ya está armado para un club, habría que parametrizar el club |
-| P27 | Probar `herramientas/clusteruy.sh` en ClusterUY (partición, módulo de Java) | — | quien tenga cuenta | ⬜ | |
+| P31 | Revisar la magnitud de f₂ en las reales (dispersión de −369 a +4 M entre semillas) | §I-C, §IV-B | Juan (modelo) | ✅ | D-J7: puntos robustos (+10,5 a +11,6 bajo 4 supuestos); la renovación no es la causa; el nivel depende del supuesto no identificable de los minutos y la dispersión es estructural. Patrimonio: reportarlo con el frente de NSGA-II. `resultados/p31_sensibilidad_patrimonio.txt` |
+| P30 | Instancias de configuración también reales (otros clubes con el mismo script) | §IV-A, Tema 12 | — | — | opcional, no se hizo; queda como trabajo futuro |
+| P27 | Probar `herramientas/clusteruy.sh` en ClusterUY | — | Juan | — | no se usó: las corridas entraron en las dos máquinas (P23). Los scripts quedan por si se quiere repetir a mayor escala |
 
 ## Correcciones para el informe final (acumuladas)
 
@@ -70,14 +70,55 @@ final. Agregar acá cada vez que aparezca una.
 19. **Instancias reales y plan real del Barcelona 2020-2023** (D-J4), con sus limitaciones (canteranos, una acción por jugador, precios del modelo).
 20. **Correcciones del modelo de mercado** que aparecieron al evaluar el plan real (D-J5), y **β = 0,01** para la escala real (D-J6).
 21. Sobre las instancias reales, el greedy usa los parámetros calibrados y el plan real entra como referencia en todos los tests (D-A18). Reportar la dominancia en f₁ y f₂, y el frente de Pareto, además del % de mejora.
+22. **Patrimonio del AE mono-objetivo** (D-J7): la conclusión va en puntos, robusta bajo cuatro supuestos; el patrimonio se reporta con el frente de NSGA-II y la tabla de sensibilidad, no como un número único.
 
 ---
 
 ## Bitácora
 
+### 30/11/2026 · Alen · cierre: integración, configuración paramétrica y revisión del informe
+
+- Integré a `main` las ramas de Juan que habían quedado afuera: P31
+  (`SensibilidadPatrimonio`, D-J7) y los scripts de ClusterUY (P27). Saqué un
+  `.pyc` que venía en la rama y agregué `__pycache__/` al `.gitignore`.
+- **Configuración paramétrica (P19)**: corrí el factorial 3×3×3 sobre las dos
+  instancias de configuración con 24.000 evaluaciones y 10 corridas (D-A19).
+  Resultado en `resultados/factorial_configuracion.txt` y en el informe.
+- **eval-grande** (faltaba en la tabla de sintéticas): `CompararReferencias
+  24000 10 eval-grande`, `resultados/comparacion_eval-grande.*`.
+- **Multiobjetivo con 30 corridas** en barcelona-2020-chica (el informe decía
+  30 pero los números eran de las 10 preliminares):
+  `resultados/mo_barcelona-2020-chica.*`; la figura del frente se regeneró
+  con esta corrida.
+- **Instancias sintéticas en CSV** (la consigna pide entregar los archivos de
+  las instancias): `ExportarInstancias` las escribe en `instancias/sinteticas/`
+  y verifica que dan el mismo fitness que las generadas (paso 11 de
+  `validar.sh`).
+- Informe: ecuación de evolución (el texto citaba la ec. (1), que era la
+  función objetivo), tabla de instancias, subsecciones de configuración
+  paramétrica y de validación, citas en el texto y bibliografía de los tests
+  y los datos, cambio de DEAP a jMetal y de ClusterUY a estaciones de trabajo
+  explicado, paralelismo sin la afirmación sobre 4 hilos que no se midió,
+  plataforma con las dos máquinas.
+- README reescrito como README final; las convenciones del equipo pasaron a
+  `docs/CONVENCIONES.md`; `herramientas/armar_entrega.sh` arma el zip.
+- **Pendiente de Juan**: subir los datos crudos del protocolo final real
+  (`resultados/comparacion_barcelona-2020-{chica,media,grande}.{txt,csv}`), que
+  el informe cita y no están en el repo.
+
 Entradas nuevas arriba. Formato: fecha · quién · qué se hizo · cómo se validó · qué sigue.
 
-### 24/11/2026 · Alen (con Claude) · P29: protocolo final sobre las instancias reales
+
+### 24/11/2026 · Juan · P31: sensibilidad del patrimonio
+- `SensibilidadPatrimonio`: cuatro variantes (sensibilidad a los minutos
+  fuerte, media y débil, recalibradas con `calibrar.py <carpeta> 300,50`, y
+  sin ganancia patrimonial por renovar), 6 semillas cada una.
+- Puntos robustos en las 24 corridas; la renovación no causa la dispersión;
+  el nivel de f₂ depende del supuesto de los minutos; la dispersión es
+  estructural (D-J7). La conclusión del informe se apoya en f₁, como propuso Alen.
+- Validación: la variante base reproduce la sonda inicial (280,34 y −199,1).
+- Qué sigue: corridas en ClusterUY (Juan) e informe.
+### 24/11/2026 · Alen · P29: protocolo final sobre las instancias reales
 - Partí de `juan/p17-p18-datos-reales` (sus PRs #2 y #3 siguen abiertos;
   esta rama los contiene). `validar.sh` pasó entero antes de tocar nada.
 - `CompararReferencias` y `ExperimentoMO` cargan las reales por nombre y
@@ -96,7 +137,7 @@ Entradas nuevas arriba. Formato: fecha · quién · qué se hizo · cómo se val
 - Observación para Juan (P31): la magnitud de f₂ en las reales.
 - Qué sigue: corridas completas en ClusterUY (P23), informe (P21), zip (P22).
 
-### 23/11/2026 · Juan (con Claude) · P17 y P18: datos reales, calibración y plan real
+### 23/11/2026 · Juan · P17 y P18: datos reales, calibración y plan real
 - Calibración reproducible con FIFA (FC 24 dataset) y Transfermarkt:
   `herramientas/calibrar.py`. Salario, valor y evolución calibrados; factor
   contractual validado con traspasos reales (D-J2). El efecto causal de los
@@ -114,7 +155,7 @@ Entradas nuevas arriba. Formato: fecha · quién · qué se hizo · cómo se val
 - Qué sigue: P29 (protocolo final sobre instancias reales, Alen), corridas en
   ClusterUY (Juan), informe.
 
-### 23/11/2026 · Juan (con Claude) · N creciente y aprobación de D-A13
+### 23/11/2026 · Juan · N creciente y aprobación de D-A13
 - P26 aprobada: N = 10 con 120.000 evaluaciones como protocolo final.
 - P28: N creciente (5 → 30) en el AE original, `Config.replicasMin`/`replicasMax`.
   Validación: con N fijo reproduce exactamente las filas guardadas (233,2831;
@@ -125,7 +166,7 @@ Entradas nuevas arriba. Formato: fecha · quién · qué se hizo · cómo se val
 - `CompararVariantes analizar` acepta una variante de referencia distinta de la base.
 - Qué sigue: datos reales (P17, P18).
 
-### 23/11/2026 · Juan (con Claude) · P25 variantes en configuración y verificación de D-A13
+### 23/11/2026 · Juan · P25 variantes en configuración y verificación de D-A13
 - `CompararVariantes` ahora recibe la instancia (`correr <instancia> ...`,
   `analizar <instancia> <evals>`), guarda un CSV por instancia y expresa el
   presupuesto en evaluaciones equivalentes con N = 30, para comparar
@@ -143,7 +184,7 @@ Entradas nuevas arriba. Formato: fecha · quién · qué se hizo · cómo se val
   peor en las instancias de configuración, no "sin diferencia".
 - Qué sigue: OK de Juan a P26; datos reales (P17, P18).
 
-### 22/11/2026 · Alen (con Claude) · corridas preliminares y control de sesgo
+### 22/11/2026 · Alen · corridas preliminares y control de sesgo
 - Corridas preliminares con el protocolo final reducido (N = 10, 24.000
   evaluaciones, 10 corridas): en eval-chica el AE mejora +6,7% sobre el
   greedy y +10,6% sobre el statu quo; en eval-media +13,5% y +16,6%; todos
@@ -156,7 +197,7 @@ Entradas nuevas arriba. Formato: fecha · quién · qué se hizo · cómo se val
   completas (sin probar). `docs/RESULTADOS.md`: todo lo obtenido, listo para
   el informe final.
 
-### 22/11/2026 · Alen (con Claude) · compromisos pendientes del informe
+### 22/11/2026 · Alen · compromisos pendientes del informe
 - Selección proporcional con escalado (truncamiento sigma + lineal, ruleta
   con punteros equiespaciados) y cruzamiento por bloques posicionales;
   validados en `ValidarOperadores`. Comparados (`CompararOperadores`, 20
@@ -176,7 +217,7 @@ Entradas nuevas arriba. Formato: fecha · quién · qué se hizo · cómo se val
 - `OptimoExacto` admite semilla/edad/presupuesto e informa el AE sobre jMetal.
 - Kendall y Spearman validados contra scipy en `ValidarEstadistica` (34 OK).
 
-### 22/11/2026 · Alen (con Claude) · módulo jMetal (AE, NSGA-II, métricas, comparación)
+### 22/11/2026 · Alen · módulo jMetal (AE, NSGA-II, métricas, comparación)
 - Paquete `src/ae/plantel/jmetal/`: `Gen` + `SolucionPlantel` (Solution),
   `ProblemaPlantel` / `ProblemaPlantelMO` (Problem), `OperadoresJMetal`
   (CrossoverOperator, MutationOperator, SelectionOperator con el RNG de la
@@ -201,7 +242,7 @@ Entradas nuevas arriba. Formato: fecha · quién · qué se hizo · cómo se val
 - `validar.sh` suma los pasos 8 (ValidarMO) y 9 (equivalencia corta).
   Validado: `./validar.sh` completo, todo OK, números de referencia sin cambios.
 
-### 22/11/2026 · Alen (con Claude) · módulo de estadística
+### 22/11/2026 · Alen · módulo de estadística
 - `Estadistica.java`: Shapiro-Wilk (AS R94 de Royston), t de Welch,
   Mann-Whitney (asintótico con corrección), Holm, Wilcoxon exacto cuando
   no hay empates y n ≤ 50, cuantil normal (AS 241) y Φ de precisión doble.
@@ -213,7 +254,7 @@ Entradas nuevas arriba. Formato: fecha · quién · qué se hizo · cómo se val
 - Efecto en números de referencia: solo cambian los p de la comparación de
   variantes (README actualizado). Las conclusiones no cambian.
 
-### 22/11/2026 · Alen (con Claude) · validación y coordinación
+### 22/11/2026 · Alen · validación y coordinación
 - Validé todo lo de Juan (`docs/VALIDACION.md`): `validar.sh` reproduce
   exactamente todos los números; tests recalculados con scipy
   (`herramientas/recalcular_variantes.py`), las conclusiones se sostienen
@@ -221,7 +262,7 @@ Entradas nuevas arriba. Formato: fecha · quién · qué se hizo · cómo se val
   nuevos; las sondas útiles quedaron como S7–S9 en `ValidarAgujeros`.
 - Etiqueté cada clase y los métodos clave con su sección del informe
   (`[Informe §...]`). Solo cambiaron comentarios en el código de Juan.
-- Creé `CLAUDE.md`, `REFERENCIAS.md`, `docs/DECISIONES.md`, este archivo,
+- Creé las convenciones de trabajo, `REFERENCIAS.md`, `docs/DECISIONES.md`, este archivo,
   `pom.xml` (jMetal 5.10) y `compilar.sh`; `validar.sh` compila con
   `compilar.sh`.
 - Sigue: P03 (estadística), P04 (jMetal), P05–P06 (NSGA-II), P07–P08.

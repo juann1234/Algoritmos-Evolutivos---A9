@@ -36,7 +36,10 @@ def leer(ruta):
 
 
 def frente(nombre="eval-chica"):
-    ruta = Path(f"resultados/mo_{nombre}_frentes_preliminar.csv")
+    # La corrida definitiva, si existe; si no, la preliminar.
+    ruta = Path(f"resultados/mo_{nombre}_frentes.csv")
+    if not ruta.exists():
+        ruta = Path(f"resultados/mo_{nombre}_frentes_preliminar.csv")
     if not ruta.exists():
         return
     filas = leer(ruta)

@@ -32,7 +32,7 @@ java -cp "$CP" ae.plantel.GreedyMiope 8000
 
 echo
 echo "== 7. Óptimo exacto en micro-instancia (esperado: GAP 0.00% el mejor de 10; las líneas \"AE jMetal\""
-echo "      se agregaron el 22/11; el estudio con escenarios fijos está en jmetal/GapMicroInstancias)"
+echo "      comparan el AE sobre jMetal; el estudio con escenarios fijos está en jmetal/GapMicroInstancias)"
 java -cp "$CP" ae.plantel.OptimoExacto 4 2
 
 echo
@@ -48,3 +48,7 @@ java -cp "$CP" ae.plantel.jmetal.ValidarEquivalenciaJMetal 10 4000
 echo
 echo "== 10. Operadores nuevos: escalado, ruleta con punteros equiespaciados, bloques"
 java -cp "$CP" ae.plantel.jmetal.ValidarOperadores
+
+echo
+echo "== 11. Instancias sintéticas en archivo: el CSV reproduce la instancia generada"
+java -cp "$CP" ae.plantel.ExportarInstancias instancias/sinteticas

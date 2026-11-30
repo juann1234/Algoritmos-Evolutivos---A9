@@ -1,7 +1,7 @@
 # Validación del trabajo previo (Alen, 22/11/2026)
 
-Revisión pedida en el README ("Lo primero: validación"), hecha con ojos frescos
-sobre el commit `d697d60`. Cada punto dice qué se hizo, qué dio y qué queda
+Revisión cruzada del simulador, el AE y la estadística que había hasta el
+commit `d697d60`, hecha por quien no los escribió. Cada punto dice qué se hizo, qué dio y qué queda
 abierto. Lo que quedó abierto pasó a [`PENDIENTES.md`](PENDIENTES.md) y las
 decisiones que se tomaron a raíz de esto están en [`DECISIONES.md`](DECISIONES.md).
 
@@ -12,7 +12,7 @@ scipy 1.18.1.
 
 ## 1. `./validar.sh`: los números coinciden exactamente
 
-| paso | esperado (README / cabeceras) | obtenido | ¿coincide? |
+| paso | esperado (`validar.sh` / cabeceras) | obtenido | ¿coincide? |
 |---|---|---|---|
 | tests estadísticos vs scipy | 8 OK | 8 OK | sí |
 | S1 rango en 200 semillas | ≈ [0,00; 1,00] | [0,0048; 0,9993] | sí |

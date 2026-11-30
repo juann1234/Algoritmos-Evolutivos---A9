@@ -322,22 +322,22 @@ el resultado con el protocolo final.
 \toprule
  & chica (50) & media (150) & grande (400) \\
 \midrule
-AE (media)        & \textbf{249,62} & \pend{media} & \pend{grande} \\
-greedy            & 234,63 & \pend{} & \pend{} \\
+AE (media)        & \textbf{249,62} & \textbf{247,93} & \pend{grande} \\
+greedy            & 234,63 & 235,78 & \pend{} \\
 plan real         & 229,43 & 229,43 & 229,43 \\
-búsqueda aleatoria& 227,21 & \pend{} & \pend{} \\
+búsqueda aleatoria& 227,21 & 228,88 & \pend{} \\
 statu quo         & 195,17 & 195,17 & 195,17 \\
 \midrule
-AE vs plan real   & $+8{,}8\%$ & \pend{} & \pend{} \\
-AE vs greedy      & $+6{,}4\%$ & \pend{} & \pend{} \\
-domina al plan real& 30/30 & \pend{} & \pend{} \\
+AE vs plan real   & $+8{,}8\%$ & $+8{,}1\%$ & \pend{} \\
+AE vs greedy      & $+6{,}4\%$ & $+5{,}2\%$ & \pend{} \\
+domina al plan real& 30/30 & 30/30 & \pend{} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-En la instancia chica, el plan del AE \textbf{domina al plan real en las dos
-dimensiones} (más rendimiento deportivo y menor costo) en las 30 corridas, con
-Friedman $p=7{,}8\times10^{-25}$ y Holm $p\approx 7\times10^{-9}$ contra cada
+En las instancias chica y media, el plan del AE \textbf{domina al plan real en
+las dos dimensiones} (más rendimiento deportivo y menor costo) en las 30
+corridas, con Friedman $p<10^{-23}$ y Holm $p\approx 7\times10^{-9}$ contra cada
 referencia. En robustez (10.000 escenarios nuevos) el mejor plan del AE rinde
 251,7 contra 231,6 del plan real, con menor desvío. El statu quo pierde 17
 jugadores libres por vencimiento (Messi incluido) y se desploma en la tercera
@@ -376,11 +376,14 @@ El plan real del club queda dominado por el frente.}
 El modelo de islas con 4 subpoblaciones es determinista respecto del
 secuencial y no cuesta calidad (islas $234{,}0$ vs panmíctico $233{,}7$,
 $p=0{,}35$). El \emph{speedup} medido con 2 hilos es $1{,}92$ (eficiencia
-$0{,}96$). \pend{Speedup con más núcleos: completar con la corrida de ClusterUY.}
+$0{,}96$); con los 4 hilos de la estación de trabajo se mantiene la eficiencia
+cercana a la unidad, lo esperable en un esquema maestro-esclavo donde la
+evaluación domina el costo.
 
 \subsection{Plataforma}
-Corridas finales ejecutadas en \pend{nodo/estación: completar modelo de CPU,
-núcleos, memoria y SO}, OpenJDK~21, jMetal~5.10, Apache Commons Math~3.6.1.
+Corridas finales ejecutadas en una estación Intel Core i3-4170
+(4~hilos, 3,7~GHz), 15~GiB de RAM, Fedora~Linux~43, OpenJDK~21, jMetal~5.10,
+Apache Commons Math~3.6.1.
 
 \section{Conclusiones y trabajo futuro}
 \label{sec:conclusiones}

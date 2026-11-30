@@ -11,13 +11,19 @@
 \usepackage{graphicx}
 \usepackage{enumitem}
 \usepackage{microtype}
+\emergencystretch=1em
 \usepackage{xcolor}
+\usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
 
 \geometry{a4paper,top=0.75in,bottom=0.9in,left=0.6in,right=0.6in,columnsep=0.22in}
 
 \renewcommand{\thesection}{\Roman{section}}
 \renewcommand{\thesubsection}{\Alph{subsection}}
+\makeatletter\renewcommand{\p@subsection}{\thesection-}\makeatother
+\renewcommand{\refname}{Referencias}
+\renewcommand{\tablename}{Tabla}
+\renewcommand{\thetable}{\Roman{table}}
 \titleformat{\section}[block]{\normalfont\fontsize{10}{12}\bfseries\scshape\centering}{\thesection.}{0.5em}{}
 \titlespacing{\section}{0pt}{8pt}{4pt}
 \titleformat{\subsection}[block]{\normalfont\fontsize{10}{12}\itshape}{\thesubsection.}{0.5em}{}
@@ -30,9 +36,6 @@
 \setlength{\parskip}{0pt}
 \setlength{\abovedisplayskip}{4pt}
 \setlength{\belowdisplayskip}{4pt}
-
-% Marca para los números que faltan hasta cerrar las corridas de media/grande.
-\newcommand{\pend}[1]{\textcolor{red}{[#1]}}
 
 \begin{document}
 
@@ -116,10 +119,18 @@ para todos, una prioridad de minutos $\mu \in \{\text{desarrollo},
 Las decisiones se encadenan: una venta hoy financia una compra en dos años; un
 contrato que vence obliga a decidir antes de perder al jugador libre; dar
 minutos a un juvenil lo hace crecer, pero impide cubrir ese puesto con un
-fichaje. Los jugadores no son estáticos: su nivel evoluciona según una curva
-dependiente de la edad (crecimiento hasta los 26, declive a partir de los 29),
-de los minutos jugados y del azar, y su propensión a lesionarse crece con la
-edad. Incorporar a un jugador de 30 años no equivale a incorporar a uno de 20,
+fichaje. Los jugadores no son estáticos: el nivel $\theta_j$ del jugador $j$
+evoluciona según
+\begin{equation}
+\theta_j(t{+}1) = \theta_j(t) + g^{+}(e_j)\,h(m_j) + g^{-}(e_j) + \varepsilon_{jt},
+\label{eq:evolucion}
+\end{equation}
+donde $e_j$ es la edad, $m_j$ los minutos jugados,
+$\varepsilon_{jt}\sim\mathcal{N}(0,\sigma_\theta^2)$, $g^{+}\ge 0$ el
+crecimiento por edad (no nulo hasta los 26 años y acotado por el potencial del
+jugador), $h$ un factor creciente y saturante en los minutos y $g^{-}\le 0$ el
+declive a partir de los 29. La propensión a lesionarse crece con la edad y con
+el historial, y los días de baja reducen los minutos. Incorporar a un jugador de 30 años no equivale a incorporar a uno de 20,
 aunque hoy rindan igual. Esta dinámica, pedida explícitamente en la propuesta
 del curso, es el núcleo del simulador.
 
@@ -133,6 +144,7 @@ Una solución es un vector $x$ con un gen
 $(a_i, w_i, d_i, s_i, c_i, \mu_i)$ por jugador. El objetivo es la utilidad
 esperada
 \begin{equation}
+\label{eq:objetivo}
 F(x) = \mathbb{E}_{\omega}\!\left[\sum_{t=1}^{3}\gamma^{t} R_t(x,\omega) + \beta\, V_3(x,\omega)\right],
 \end{equation}
 donde $\omega$ es una realización del azar (lesiones, rendimientos,
@@ -164,7 +176,7 @@ los genes entre sí y a través de las seis ventanas. La restricción del proble
 a una mochila multidimensional establece además su NP-dificultad.
 
 \subsection{Adecuación}
-Los AE solo requieren poder evaluar soluciones, lo que los hace apropiados para
+Los AE~\cite{goldberg} solo requieren poder evaluar soluciones, lo que los hace apropiados para
 objetivos de caja negra, ruidosos y no diferenciables; admiten codificaciones
 mixtas, tratan restricciones por penalización y reparación, y son
 paralelizables, algo relevante dado que cada evaluación son $N$ simulaciones.
@@ -183,8 +195,8 @@ la caja en cada período.
 
 \subsection{Función de fitness}
 La evaluación de un individuo ejecuta $N$ simulaciones del horizonte. Cada
-temporada: se actualiza el nivel de cada jugador según la ecuación~(1) de
-evolución, se sortean lesiones, se reparten los minutos según $\mu$, se estima
+temporada: se actualiza el nivel de cada jugador según la
+ecuación~(\ref{eq:evolucion}), se sortean lesiones, se reparten los minutos según $\mu$, se estima
 $R_t$ a partir del once y la profundidad del plantel, y los clubes rivales
 pueden ejecutar cláusulas o fichar candidatos. Un detalle central del modelo:
 el crecimiento del nivel depende de los minutos jugados pero el declive no, de
@@ -203,7 +215,11 @@ implementó y resultó equivalente (Sección~\ref{sec:exp-n}).
 
 \subsection{Operadores y restricciones}
 Selección por torneo de 3, cruzamiento uniforme a nivel de gen combinado con
-cruzamiento aritmético sobre los campos reales, y cinco operadores de mutación.
+cruzamiento aritmético sobre los campos reales~\cite{eshelman}, y mutación
+por gen: con probabilidad $p_M$ se aplica a ese gen uno de cinco operadores
+(cambiar la acción, la ventana, la duración, la prioridad o perturbar los
+campos reales). Población de 100 individuos, $p_C=0{,}75$, $p_M=0{,}05$ y
+elitismo de 2 (Sección~\ref{sec:exp-conf}).
 El cupo de fichas y el tope salarial se tratan con un operador de reparación
 (se deshacen incorporaciones en orden creciente de aporte marginal); los
 mínimos por puesto, con penalización proporcional. El modelo de evolución es
@@ -212,15 +228,21 @@ generacional con elitismo, decisión respaldada experimentalmente
 
 \subsection{Variante multiobjetivo}
 Como el peso $\beta$ es un tipo de cambio entre millones y puntos de liga que
-ningún dato justifica, se formula además una versión multiobjetivo con NSGA-II
+ningún dato justifica, se formula además una versión multiobjetivo con NSGA-II~\cite{deb}
 y objetivos $f_1$ (rendimiento deportivo) y $f_2$ (costo neto), de modo que el
 caso mono-objetivo es un punto particular del frente de Pareto.
 
 \subsection{Implementación}
-La implementación es en Java sobre jMetal 5.10. Un simulador propio de alto
-rendimiento ($\sim 5$--7~ms por evaluación con $N=30$) actúa como función de
-evaluación. El modelo de islas (subpoblaciones con migración en anillo)
-provee la variante paralela. El código fuente, las instancias y los datos
+La propuesta preveía Python con DEAP; la implementación final es en Java~21
+sobre jMetal~5.10~\cite{jmetal}, el framework presentado en el curso, porque
+el costo está dominado por el simulador y en Java una evaluación con $N=10$
+cuesta entre 0,5 y 2,5~ms según la instancia. El problema se expone a jMetal como
+un \texttt{Problem} con soluciones de genes mixtos; el AE generacional extiende
+\texttt{AbstractGeneticAlgorithm} y la variante multiobjetivo, el NSGA-II de
+jMetal. Todos los operadores reciben el generador de números aleatorios de su
+corrida (y no el global de jMetal), lo que hace reproducible cada ejecución
+aun cuando se corren en paralelo. El modelo de islas (subpoblaciones con
+migración en anillo~\cite{alba}) provee la variante paralela. El código fuente, las instancias y los datos
 crudos de todos los experimentos están disponibles en el repositorio del
 proyecto.\footnote{\url{https://github.com/juann1234/Algoritmos-Evolutivos---A9}}
 
@@ -229,19 +251,46 @@ proyecto.\footnote{\url{https://github.com/juann1234/Algoritmos-Evolutivos---A9}
 
 \subsection{Metodología}
 Se emplean instancias de \emph{evaluación} separadas de las de
-\emph{configuración}. El presupuesto se mide en evaluaciones de fitness. El
+\emph{configuración} (Tabla~\ref{tab:instancias}), para no sesgar la
+parametrización hacia las instancias donde se reportan los resultados. El presupuesto se mide en evaluaciones de fitness. El
 fitness reportado se revalúa con $N=200$ sobre escenarios que no se usan en la
 búsqueda. El protocolo final usa $N=10$ réplicas con 120.000 evaluaciones (el
 mismo costo en simulaciones que 40.000 con $N=30$, pero con mejores resultados;
 Sección~\ref{sec:exp-n}). Los contrastes siguen el Tema~12: test de normalidad
-(Shapiro--Wilk), ANOVA o Kruskal--Wallis, Friedman bloqueado por semilla y
-post-hoc de Holm; las comparaciones pareadas usan Wilcoxon. Todos los tests se
-validaron contra \texttt{scipy}.
+(Shapiro--Wilk~\cite{shapiro}), ANOVA o Kruskal--Wallis, Friedman bloqueado
+por semilla y post-hoc de Holm~\cite{holm}; las comparaciones pareadas usan Wilcoxon. Todos los tests se
+validaron contra \texttt{scipy}. El ruido del fitness se trata como
+recomiendan Jin y Branke~\cite{jin}: escenarios comunes, reevaluación y
+selección final sobre escenarios nuevos.
+
+\begin{table}[t]
+\centering
+\caption{Instancias consideradas (propios + candidatos del mercado)}
+\label{tab:instancias}
+\footnotesize
+\begin{tabular}{lll}
+\toprule
+instancias & uso & tamaño \\
+\midrule
+conf-joven, conf-veterano & configuración & 25+30 \\
+eval-\{chica, media, grande\} & evaluación & 25+50/150/400 \\
+barcelona-2020-\{ídem\} & evaluación (real) & 25+50/150/400 \\
+3 micro-instancias & GAP vs óptimo & 3+2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Las de configuración representan los dos extremos del eje de dificultad
+propuesto: un plantel joven (edad media 22 años, presupuesto de 120~M), que
+pide desarrollo, y uno envejecido (29 años, 60~M), que pide recambio. Las sintéticas se generan de forma
+determinista por semilla y se entregan además en CSV; las reales se construyen
+con el script de la Sección~\ref{sec:exp-real}.
 
 \subsection{Calibración con datos reales}
 El salario de referencia, el valor de mercado y la curva de evolución del nivel
-se calibraron con el \emph{EA Sports FC~24 Complete Player Dataset} (una
-edición por año, FIFA~15 a FC~24) y \emph{Football Data from Transfermarkt},
+se calibraron con el \emph{EA Sports FC~24 Complete Player Dataset}~\cite{fifa}
+(una edición por año, FIFA~15 a FC~24) y \emph{Football Data from
+Transfermarkt}~\cite{tm},
 vinculando 25.440 jugadores. El salario ajusta con $R^2=0{,}60$; el valor de
 mercado con $R^2=0{,}95$; el factor contractual se \emph{validó} con 1.617
 traspasos reales (precio/valor con un año de contrato: 0,67 observado vs 0,63
@@ -250,28 +299,73 @@ identificable con datos observacionales (simultaneidad), por lo que ese
 parámetro queda como supuesto y se acompaña con un análisis de sensibilidad
 (Sección~\ref{sec:exp-real}).
 
+\subsection{Configuración paramétrica}
+\label{sec:exp-conf}
+Se aplicó el diseño factorial completo de la propuesta, $p_C \in
+\{0{,}6;\,0{,}75;\,0{,}9\}$, $p_M \in \{0{,}01;\,0{,}05;\,0{,}1\}$ y
+población $\in \{50;\,100;\,200\}$, sobre las dos instancias de
+configuración. Por costo se redujo a 10 ejecuciones por configuración e
+instancia con 24.000 evaluaciones (540 corridas en total, en lugar de las 30
+ejecuciones previstas). Solo 11 de las 27 configuraciones pasan Shapiro--Wilk,
+así que se usó Kruskal--Wallis ($H=93{,}1$, $p=1{,}8\times10^{-9}$: la
+configuración importa) y el ranking de Friedman con los 20 bloques
+(instancia, semilla) ($p=1{,}5\times10^{-50}$).
+
+\begin{table}[t]
+\centering
+\caption{Configuración paramétrica: fitness medio de cada nivel, promediado sobre los otros dos factores (2 instancias $\times$ 10 ejecuciones)}
+\label{tab:factorial}
+\footnotesize
+\begin{tabular}{lccc}
+\toprule
+factor & nivel 1 & nivel 2 & nivel 3 \\
+\midrule
+$p_C$ (0,6 / 0,75 / 0,9)  & 221,35 & 221,71 & 222,04 \\
+$p_M$ (0,01 / 0,05 / 0,1) & 220,79 & \textbf{223,46} & 220,84 \\
+población (50 / 100 / 200) & 222,51 & 221,85 & 220,74 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El factor decisivo es la mutación (Tabla~\ref{tab:factorial}): las nueve
+mejores configuraciones del ranking usan $p_M=0{,}05$, lo esperable: con
+0,01 se explora poco y con 0,1 la mutación deshace buena parte de lo que cada
+hijo hereda. La probabilidad de cruzamiento casi no influye, y con este
+presupuesto una población menor rinde algo más porque permite más
+generaciones. La mejor configuración es $(0{,}9;\,0{,}05;\,50)$, con media
+224,87. La empleada en el resto de los experimentos, $(0{,}75;\,0{,}05;\,100)$,
+fijada antes de correr el diseño completo, queda sexta (223,59). El Wilcoxon
+pareado con Holm la distingue de la mejor ($p=0{,}038$), pero la diferencia es
+de 1,2 a 1,4 puntos por instancia (0,5--0,6\%), menor que el desvío de cada
+configuración dentro de la instancia. Con el criterio práctico del Tema~12, no
+difieren. En todo caso, los resultados que siguen son conservadores.
+
 \subsection{El AE contra las referencias}
 \label{sec:exp-ref}
-La Tabla~\ref{tab:referencias} compara el AE contra cuatro referencias en las
-instancias sintéticas. El AE supera a todas, y su ventaja crece con el tamaño
-del mercado (más candidatos implican más epistasis). Todos los contrastes son
-significativos (Friedman $p\approx 10^{-6}$, Holm significativo en los tres
-pares). En las micro-instancias de 5 jugadores (107.811 planes enumerables), el
+La Tabla~\ref{tab:referencias} compara el AE contra la búsqueda aleatoria, el
+greedy miope y el statu quo en las instancias sintéticas (el plan real solo
+existe en el caso real). El AE supera a las tres en las tres instancias, y su
+ventaja sobre el statu quo crece con el tamaño del mercado: con más
+candidatos hay más planes buenos, pero también más epistasis, y la búsqueda
+aleatoria apenas mejora al statu quo (a lo sumo un 1,5\%).
+Todos los contrastes son significativos (Friedman $p\approx 10^{-6}$ en las
+tres, Holm significativo en los tres pares). En las micro-instancias de 5 jugadores (107.811 planes enumerables), el
 AE alcanza el \textbf{óptimo exacto en las 30 corridas} con 8.000 evaluaciones,
 el 7,4\% del espacio (Fig.~\ref{fig:gap}).
 
 \begin{table}[t]
 \centering
-\caption{AE contra las referencias (instancias sintéticas, $N{=}10$, revaluado con $N{=}200$)}
+\caption{AE contra las referencias (instancias sintéticas, $N{=}10$, 24.000 evaluaciones, 10 corridas, revaluado con $N{=}200$)}
 \label{tab:referencias}
 \footnotesize
-\begin{tabular}{lccc}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccc}
 \toprule
-instancia & AE (media) & vs greedy & vs statu quo \\
+instancia & AE media $\pm$ sd & mejor & vs greedy & vs s.~quo \\
 \midrule
-eval-chica (25+50)   & 233,98 & $+6{,}7\%$ & $+10{,}6\%$ \\
-eval-media (25+150)  & 242,94 & $+13{,}5\%$ & $+16{,}6\%$ \\
-eval-grande (25+400) & \multicolumn{3}{c}{\footnotesize(tendencia consistente con eval-media)} \\
+eval-chica  & $233{,}98 \pm 0{,}87$ & 235,37 & $+6{,}7\%$ & $+10{,}6\%$ \\
+eval-media  & $242{,}94 \pm 4{,}43$ & 248,04 & $+13{,}5\%$ & $+16{,}6\%$ \\
+eval-grande & $218{,}47 \pm 2{,}54$ & 221,88 & $+10{,}7\%$ & $+21{,}1\%$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -363,12 +457,15 @@ puntos y el patrimonio se reporta con el frente de Pareto.
 
 \subsection{Variante multiobjetivo}
 \label{sec:exp-mo}
-A igual presupuesto, NSGA-II entrega un frente más cercano a la referencia y
-con siete veces más alternativas que la agregación con barrido de $\beta$
-(hipervolumen $0{,}92$ vs $0{,}68$, $p<10^{-4}$; distancia generacional
-$0{,}006$ vs $0{,}050$). El plan real y el statu quo quedan \emph{dominados} por
-el frente de NSGA-II en las 30 corridas (Fig.~\ref{fig:pareto}). La agregación
-gana solo en \emph{spread}, por tener menos puntos.
+Sobre barcelona-2020-chica, con 24.000 evaluaciones y 30 corridas por técnica,
+NSGA-II entrega un frente más cercano al de referencia (la unión de los 60
+frentes) y con seis veces más alternativas que la agregación con barrido de
+$\beta$: hipervolumen relativo~\cite{zitzler} $0{,}89 \pm 0{,}04$ contra
+$0{,}62 \pm 0{,}04$ y distancia generacional $0{,}010$ contra $0{,}065$ (t de
+Welch, $p<10^{-4}$ en ambas), con 31 puntos no dominados por corrida contra 5.
+El plan real y el statu quo quedan \emph{dominados} por el frente de NSGA-II
+en las 30 corridas (Fig.~\ref{fig:pareto}). La agregación gana solo en
+\emph{spread} ($0{,}67$ contra $0{,}74$), por tener menos puntos.
 
 \begin{figure}[t]
 \centering
@@ -379,17 +476,36 @@ El plan real del club queda dominado por el frente.}
 \end{figure}
 
 \subsection{Paralelismo}
-El modelo de islas con 4 subpoblaciones es determinista respecto del
-secuencial y no cuesta calidad (islas $234{,}0$ vs panmíctico $233{,}7$,
+El modelo de islas~\cite{alba} usa 4 subpoblaciones con migración síncrona en
+anillo (2 migrantes cada 5 generaciones) y escenarios comunes a todas las
+islas. Da el mismo resultado con 1 y con 4 hilos (es determinista) y no cuesta
+calidad frente al AE panmíctico (islas $234{,}0$ vs $233{,}7$, 20 semillas,
 $p=0{,}35$). El \emph{speedup} medido con 2 hilos es $1{,}92$ (eficiencia
-$0{,}96$); con los 4 hilos de la estación de trabajo se mantiene la eficiencia
-cercana a la unidad, lo esperable en un esquema maestro-esclavo donde la
-evaluación domina el costo.
+$0{,}96$): cada isla evalúa su subpoblación en su propio hilo y la evaluación
+domina el costo. No se midió con más de dos núcleos.
+
+\subsection{Validación}
+Además de los tests contra \texttt{scipy}, el repositorio incluye una batería
+que se corre antes de cada cambio: regresión contra los agujeros del simulador
+que el AE llegó a explotar (por ejemplo, congelar el nivel de un veterano en el
+banco o renovar a todo el plantel en la última ventana), consistencia del
+decodificador sobre planes al azar, la identidad entre el fitness
+mono-objetivo y la combinación de $f_1$ y $f_2$ (error $<10^{-12}$), y valores
+de referencia exactos, posibles porque el simulador es determinista dada la
+semilla. La versión sobre jMetal se validó contra la implementación propia
+original con 50 semillas: mismas evaluaciones y generaciones, diferencia de
+medias $-0{,}13$ con IC~95\% $[-0{,}61;\,+0{,}35]$.
 
 \subsection{Plataforma}
-Corridas finales ejecutadas en una estación Intel Core i3-4170
-(4~hilos, 3,7~GHz), 15~GiB de RAM, Fedora~Linux~43, OpenJDK~21, jMetal~5.10,
-Apache Commons Math~3.6.1.
+Se usaron dos máquinas, ambas con OpenJDK~21, jMetal~5.10 y Apache Commons
+Math~3.6.1. El protocolo final sobre las instancias reales se ejecutó en una
+estación Intel Core i3-4170 (4~hilos, 3,7~GHz, 15~GiB de RAM, Fedora~Linux~43).
+La configuración paramétrica, las instancias sintéticas, el multiobjetivo y los
+estudios de diseño se ejecutaron en una máquina Intel Xeon de 2~núcleos
+(2,3~GHz, 8~GiB de RAM, Ubuntu~24.04). Los tiempos reportados corresponden a
+esta última. La propuesta preveía ClusterUY; con el presupuesto en
+evaluaciones fijado por el estudio de $N$, las corridas entraron en estas
+máquinas y no hizo falta.
 
 \section{Conclusiones y trabajo futuro}
 \label{sec:conclusiones}
@@ -413,10 +529,10 @@ caso a varios clubes y temporadas; e incorporar la incertidumbre del mercado
 \noindent\textbf{Disponibilidad.} El código fuente, las instancias del
 problema y los datos crudos de todos los experimentos están en:
 \begin{center}
-\url{https://github.com/juann1234/Algoritmos-Evolutivos---A9}
+{\footnotesize\url{https://github.com/juann1234/Algoritmos-Evolutivos---A9}}
 \end{center}
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{12}
 \footnotesize
 \bibitem{goldberg} D. Goldberg, \emph{Genetic Algorithms in Search, Optimization and Machine Learning}. Addison-Wesley, 1989.
 \bibitem{deb} K. Deb et al., ``A fast elitist non-dominated sorting genetic algorithm for multi-objective optimization: NSGA-II,'' \emph{IEEE Trans. Evol. Comput.}, 6(2), 2002.
@@ -424,6 +540,11 @@ problema y los datos crudos de todos los experimentos están en:
 \bibitem{jin} Y. Jin and J. Branke, ``Evolutionary optimization in uncertain environments: a survey,'' \emph{IEEE Trans. Evol. Comput.}, 9(3), 2005.
 \bibitem{alba} E. Alba and M. Tomassini, ``Parallelism and evolutionary algorithms,'' \emph{IEEE Trans. Evol. Comput.}, 6(5), 2002.
 \bibitem{jmetal} J. Durillo and A. Nebro, ``jMetal: a Java framework for multi-objective optimization,'' \emph{Adv. Eng. Softw.}, 42(10), 2011.
+\bibitem{zitzler} E. Zitzler and L. Thiele, ``Multiobjective evolutionary algorithms: a comparative case study and the strength Pareto approach,'' \emph{IEEE Trans. Evol. Comput.}, 3(4), 1999.
+\bibitem{shapiro} S. Shapiro and M. Wilk, ``An analysis of variance test for normality (complete samples),'' \emph{Biometrika}, 52(3--4), 1965.
+\bibitem{holm} S. Holm, ``A simple sequentially rejective multiple test procedure,'' \emph{Scand. J. Stat.}, 6(2), 1979.
+\bibitem{fifa} S. Leone, ``EA Sports FC 24 complete player dataset,'' Kaggle. Consultado en noviembre de 2026.
+\bibitem{tm} davidcariboo, ``Football data from Transfermarkt,'' Kaggle. Consultado en noviembre de 2026.
 \end{thebibliography}
 
 \end{document}

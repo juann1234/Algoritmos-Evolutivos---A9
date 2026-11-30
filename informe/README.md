@@ -25,9 +25,10 @@ cabecera `\twocolumn[...]` por `\title`, `\author` y `\maketitle`.
 
 | resultado del informe | respaldo en el repositorio |
 |---|---|
-| configuración paramétrica (Tabla I) | `resultados/factorial_configuracion.txt`, `ae.plantel.Experimentos` |
-| AE vs referencias, sintéticas (Tabla II) | `resultados/comparacion_preliminar.txt`, `resultados/comparacion_eval-grande.txt` |
-| caso real (Tabla III) | `resultados/comparacion_barcelona-2020-*.csv`, `docs/RESULTADOS.md` |
+| instancias consideradas (Tabla I) | `instancias/`, `instancias/sinteticas/`, `GeneradorInstancias` |
+| configuración paramétrica (Tabla II) | `resultados/factorial_configuracion.txt`, `ae.plantel.Experimentos` |
+| AE vs referencias, sintéticas (Tabla III) | `resultados/comparacion_preliminar.txt`, `resultados/comparacion_eval-grande.txt` |
+| caso real (Tabla IV) | `resultados/comparacion_barcelona-2020-*.csv`, `docs/RESULTADOS.md` |
 | calibración con datos reales | `herramientas/calibrar.py`, DECISIONES D-J2 y D-J3 |
 | instancias y plan real | `herramientas/preparar_instancias.py`, `instancias/`, D-J4 |
 | número de réplicas (Fig. 2) | `resultados/replicas_demo.txt`, `resultados/diseno_conf-*.txt`, D-A13 |

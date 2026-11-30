@@ -1,0 +1,413 @@
+\documentclass[10pt,a4paper,twocolumn]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb}
+\usepackage{geometry}
+\usepackage{titlesec}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\geometry{a4paper,top=0.75in,bottom=0.9in,left=0.6in,right=0.6in,columnsep=0.22in}
+
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\Alph{subsection}}
+\titleformat{\section}[block]{\normalfont\fontsize{10}{12}\bfseries\scshape\centering}{\thesection.}{0.5em}{}
+\titlespacing{\section}{0pt}{8pt}{4pt}
+\titleformat{\subsection}[block]{\normalfont\fontsize{10}{12}\itshape}{\thesubsection.}{0.5em}{}
+\titlespacing{\subsection}{0pt}{5pt}{2pt}
+
+\captionsetup[table]{font=footnotesize,labelsep=newline,textformat=simple,justification=centering,labelfont=sc,skip=2pt}
+\captionsetup[figure]{font=footnotesize,labelfont=bf,skip=3pt}
+\setlist[itemize]{leftmargin=1.1em,itemsep=1pt,topsep=2pt,parsep=0pt}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{0pt}
+\setlength{\abovedisplayskip}{4pt}
+\setlength{\belowdisplayskip}{4pt}
+
+% Marca para los números que faltan hasta cerrar las corridas de media/grande.
+\newcommand{\pend}[1]{\textcolor{red}{[#1]}}
+
+\begin{document}
+
+\twocolumn[
+\begin{center}
+{\fontsize{16}{19}\selectfont\bfseries Planificación plurianual de un plantel de fútbol\\ profesional mediante Algoritmos Evolutivos\par}
+\vspace{7pt}
+{\fontsize{11}{13}\selectfont Juan Ignacio Apolo \quad\quad Alen Cukier\par}
+\vspace{3pt}
+{\fontsize{9}{11}\selectfont Instituto de Computación, Facultad de Ingeniería\\ Universidad de la República, Montevideo, Uruguay\par}
+\vspace{10pt}
+\begin{minipage}{0.88\textwidth}
+\small\noindent\textbf{Resumen---}Se aborda la planificación del plantel de un club
+de fútbol a lo largo de tres temporadas (seis ventanas de pases) como un
+problema de optimización estocástica de caja negra. Por cada jugador se decide
+una acción, su ventana, la duración del contrato, el salario, la cláusula y la
+prioridad de minutos; la calidad de un plan se obtiene simulando el horizonte,
+con evolución de los atributos de cada jugador según su edad y sus minutos,
+lesiones, negociaciones que pueden fracasar y clubes rivales. La ausencia de
+una función objetivo cerrada, la epistasis entre decisiones encadenadas y el
+tamaño del espacio ($\sim 10^{293}$ configuraciones) justifican un algoritmo
+evolutivo. El simulador se calibró con datos reales (FIFA~21 y Transfermarkt) y
+se validó sobre el plantel real del FC~Barcelona 2020--2023. Sobre instancias
+reales, el AE supera al plan efectivamente ejecutado por el club en un
+\textbf{8,8\%}, dominándolo en rendimiento deportivo y costo en las 30
+ejecuciones, con significancia estadística ($p < 10^{-8}$). Una variante
+multiobjetivo con NSGA-II entrega el frente de compromiso entre ambición
+deportiva y gasto.
+\vspace{4pt}
+
+\noindent\textbf{Palabras clave---}algoritmos evolutivos, optimización
+estocástica, caja negra, NSGA-II, fitness ruidoso, planificación.
+\end{minipage}
+\vspace{12pt}
+\end{center}
+]
+
+\section{Introducción}
+
+La gestión deportiva de un club de fútbol incluye decidir, en cada ventana de
+pases, qué hacer con cada jugador del plantel y del mercado. Estas decisiones
+no son independientes ni puntuales: lo que se resuelve hoy condiciona lo que se
+puede hacer en dos años, y el valor de una decisión solo se conoce cuando se
+observa cómo rinde y cómo envejece el plantel a lo largo de varias temporadas.
+
+Este trabajo formula la \emph{planificación plurianual del plantel} como un
+problema de optimización, lo justifica como un caso donde un algoritmo
+evolutivo (AE) es la herramienta apropiada, y lo resuelve con un simulador
+calibrado con datos reales. La contribución central es doble: un modelo del
+problema que captura la dinámica temporal que lo hace difícil, y una evaluación
+experimental que compara el AE no solo contra referencias algorítmicas sino
+contra el plan que un club real ejecutó.
+
+El documento sigue la estructura del curso. La Sección~\ref{sec:problema}
+describe el problema; la~\ref{sec:justificacion}, por qué un AE; la~\ref{sec:estrategia},
+la estrategia de resolución; la~\ref{sec:experimental}, la evaluación
+experimental, y la~\ref{sec:conclusiones}, las conclusiones.
+
+\section{Descripción del problema}
+\label{sec:problema}
+
+Dado el plantel actual de un club, un conjunto de candidatos del mercado, un
+presupuesto de traspasos y un tope salarial, se busca el plan de operaciones
+que maximice el desempeño esperado del club a lo largo de \textbf{tres
+temporadas}, equivalentes a \textbf{seis ventanas de pases}.
+
+\subsection{Decisiones}
+Por cada jugador se elige una acción, dependiente de su pertenencia. Para los
+propios: mantener, renovar, vender, ceder a préstamo o liberar. Para los
+candidatos del mercado: ignorar, comprar o incorporar a préstamo. El dominio
+restringido por pertenencia hace imposible por construcción representar
+operaciones sin sentido (vender a quien no es del club). Para las acciones que
+generan un contrato se decide además la duración, el salario ofrecido (como
+múltiplo del salario de referencia del jugador) y la cláusula de rescisión;
+para todos, una prioridad de minutos $\mu \in \{\text{desarrollo},
+\text{rotación}, \text{titular}\}$.
+
+\subsection{Dinámica temporal}
+Las decisiones se encadenan: una venta hoy financia una compra en dos años; un
+contrato que vence obliga a decidir antes de perder al jugador libre; dar
+minutos a un juvenil lo hace crecer, pero impide cubrir ese puesto con un
+fichaje. Los jugadores no son estáticos: su nivel evoluciona según una curva
+dependiente de la edad (crecimiento hasta los 26, declive a partir de los 29),
+de los minutos jugados y del azar, y su propensión a lesionarse crece con la
+edad. Incorporar a un jugador de 30 años no equivale a incorporar a uno de 20,
+aunque hoy rindan igual. Esta dinámica, pedida explícitamente en la propuesta
+del curso, es el núcleo del simulador.
+
+\subsection{Restricciones}
+En cada ventana el plan debe respetar: presupuesto disponible (incluidos los
+ingresos por ventas), tope salarial anual, cupo de 25 fichas, mínimos por
+puesto, límite de cedidos y de incorporados a préstamo, y continuidad temporal.
+
+\subsection{Función objetivo}
+Una solución es un vector $x$ con un gen
+$(a_i, w_i, d_i, s_i, c_i, \mu_i)$ por jugador. El objetivo es la utilidad
+esperada
+\begin{equation}
+F(x) = \mathbb{E}_{\omega}\!\left[\sum_{t=1}^{3}\gamma^{t} R_t(x,\omega) + \beta\, V_3(x,\omega)\right],
+\end{equation}
+donde $\omega$ es una realización del azar (lesiones, rendimientos,
+negociaciones, rivales), $R_t$ el rendimiento deportivo de la temporada $t$
+(puntos de liga), $V_3$ el patrimonio deportivo final, $\gamma$ un factor de
+descuento y $\beta$ el peso del patrimonio. El fitness empleado descuenta de
+$F$ un término de robustez $\rho\,\sigma$ y las penalizaciones por restricciones
+blandas.
+
+\section{Justificación del uso de un AE}
+\label{sec:justificacion}
+
+\subsection{Un objetivo de caja negra estocástico}
+El cambio determinante respecto de una formulación de selección de plantel
+clásica es cómo se evalúa un plan: en lugar de puntuarlo con una fórmula, se lo
+\emph{simula} $N$ veces con eventos aleatorios, y su calidad es el promedio. No
+hay expresión analítica, no hay derivadas, no hay linealidad ni estructura
+explotable por programación entera, y dos evaluaciones del mismo plan devuelven
+valores distintos. La programación dinámica tampoco aplica: el estado
+requerido (plantel completo, contratos, edades, lesiones acumuladas, caja) es
+de dimensión prohibitiva.
+
+\subsection{Tamaño y epistasis}
+Con hasta 9 acciones, 6 ventanas, 5 duraciones, 5 niveles salariales, 5 de
+cláusula y 3 de prioridad por jugador, un conjunto de 25 propios y 50
+candidatos da una cota de $\sim 10^{293}$ configuraciones. Las decisiones no
+son separables: el presupuesto, el cupo y la cobertura por puesto acoplan todos
+los genes entre sí y a través de las seis ventanas. La restricción del problema
+a una mochila multidimensional establece además su NP-dificultad.
+
+\subsection{Adecuación}
+Los AE solo requieren poder evaluar soluciones, lo que los hace apropiados para
+objetivos de caja negra, ruidosos y no diferenciables; admiten codificaciones
+mixtas, tratan restricciones por penalización y reparación, y son
+paralelizables, algo relevante dado que cada evaluación son $N$ simulaciones.
+
+\section{Estrategia de resolución}
+\label{sec:estrategia}
+
+\subsection{Representación}
+Cromosoma de largo fijo, un gen por jugador, con codificación mixta: entera
+para acción, ventana, duración y prioridad; real para salario y cláusula. El
+decodificador recorre las seis ventanas en orden cronológico y aplica las
+operaciones contra el estado alcanzado, descartando las inconsistentes o sin
+caja. Cada temporada se simula en dos mitades, con una ventana antes de cada
+una, de modo que las seis caen dentro del horizonte y los salarios se pagan de
+la caja en cada período.
+
+\subsection{Función de fitness}
+La evaluación de un individuo ejecuta $N$ simulaciones del horizonte. Cada
+temporada: se actualiza el nivel de cada jugador según la ecuación~(1) de
+evolución, se sortean lesiones, se reparten los minutos según $\mu$, se estima
+$R_t$ a partir del once y la profundidad del plantel, y los clubes rivales
+pueden ejecutar cláusulas o fichar candidatos. Un detalle central del modelo:
+el crecimiento del nivel depende de los minutos jugados pero el declive no, de
+modo que el AE no puede ``congelar'' a un veterano en el banco para preservar
+su valor de reventa.
+
+Para controlar el ruido se emplean \emph{escenarios comunes}: todos los
+individuos de una generación se evalúan sobre los mismos $N$ escenarios, que
+rotan entre generaciones; el azar se sortea por clave
+$(\text{jugador},\text{período},\text{evento})$, de modo que una misma
+realización afecta igual a dos planes que difieran en una operación. Los
+sobrevivientes se reevalúan al rotar los escenarios, y el mejor individuo se
+selecciona en dos etapas (una remedición de los finalistas sobre escenarios
+nuevos), reemplazando el ``$N$ creciente'' de la propuesta inicial, que se
+implementó y resultó equivalente (Sección~\ref{sec:exp-n}).
+
+\subsection{Operadores y restricciones}
+Selección por torneo de 3, cruzamiento uniforme a nivel de gen combinado con
+cruzamiento aritmético sobre los campos reales, y cinco operadores de mutación.
+El cupo de fichas y el tope salarial se tratan con un operador de reparación
+(se deshacen incorporaciones en orden creciente de aporte marginal); los
+mínimos por puesto, con penalización proporcional. El modelo de evolución es
+generacional con elitismo, decisión respaldada experimentalmente
+(Sección~\ref{sec:exp-variantes}).
+
+\subsection{Variante multiobjetivo}
+Como el peso $\beta$ es un tipo de cambio entre millones y puntos de liga que
+ningún dato justifica, se formula además una versión multiobjetivo con NSGA-II
+y objetivos $f_1$ (rendimiento deportivo) y $f_2$ (costo neto), de modo que el
+caso mono-objetivo es un punto particular del frente de Pareto.
+
+\subsection{Implementación}
+La implementación es en Java sobre jMetal 5.10. Un simulador propio de alto
+rendimiento ($\sim 5$--7~ms por evaluación con $N=30$) actúa como función de
+evaluación. El modelo de islas (subpoblaciones con migración en anillo)
+provee la variante paralela.
+
+\section{Evaluación experimental}
+\label{sec:experimental}
+
+\subsection{Metodología}
+Se emplean instancias de \emph{evaluación} separadas de las de
+\emph{configuración}. El presupuesto se mide en evaluaciones de fitness. El
+fitness reportado se revalúa con $N=200$ sobre escenarios que no se usan en la
+búsqueda. El protocolo final usa $N=10$ réplicas con 120.000 evaluaciones (el
+mismo costo en simulaciones que 40.000 con $N=30$, pero con mejores resultados;
+Sección~\ref{sec:exp-n}). Los contrastes siguen el Tema~12: test de normalidad
+(Shapiro--Wilk), ANOVA o Kruskal--Wallis, Friedman bloqueado por semilla y
+post-hoc de Holm; las comparaciones pareadas usan Wilcoxon. Todos los tests se
+validaron contra \texttt{scipy}.
+
+\subsection{Calibración con datos reales}
+El salario de referencia, el valor de mercado y la curva de evolución del nivel
+se calibraron con el \emph{EA Sports FC~24 Complete Player Dataset} (una
+edición por año, FIFA~15 a FC~24) y \emph{Football Data from Transfermarkt},
+vinculando 25.440 jugadores. El salario ajusta con $R^2=0{,}60$; el valor de
+mercado con $R^2=0{,}95$; el factor contractual se \emph{validó} con 1.617
+traspasos reales (precio/valor con un año de contrato: 0,67 observado vs 0,63
+del modelo). El efecto causal de los minutos sobre el nivel resultó no
+identificable con datos observacionales (simultaneidad), por lo que ese
+parámetro queda como supuesto y se acompaña con un análisis de sensibilidad
+(Sección~\ref{sec:exp-real}).
+
+\subsection{El AE contra las referencias}
+\label{sec:exp-ref}
+La Tabla~\ref{tab:referencias} compara el AE contra cuatro referencias en las
+instancias sintéticas. El AE supera a todas, y su ventaja crece con el tamaño
+del mercado (más candidatos implican más epistasis). Todos los contrastes son
+significativos (Friedman $p\approx 10^{-6}$, Holm significativo en los tres
+pares). En las micro-instancias de 5 jugadores (107.811 planes enumerables), el
+AE alcanza el \textbf{óptimo exacto en las 30 corridas} con 8.000 evaluaciones,
+el 7,4\% del espacio (Fig.~\ref{fig:gap}).
+
+\begin{table}[t]
+\centering
+\caption{AE contra las referencias (instancias sintéticas, $N{=}10$, revaluado con $N{=}200$)}
+\label{tab:referencias}
+\footnotesize
+\begin{tabular}{lccc}
+\toprule
+instancia & AE (media) & vs greedy & vs statu quo \\
+\midrule
+eval-chica (25+50)   & 233,98 & $+6{,}7\%$ & $+10{,}6\%$ \\
+eval-media (25+150)  & 242,94 & $+13{,}5\%$ & $+16{,}6\%$ \\
+eval-grande (25+400) & \pend{ClusterUY} & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.84\columnwidth]{gap_micro.png}
+\caption{GAP respecto del óptimo exacto en las micro-instancias, según el
+presupuesto de evaluaciones. Con 8.000 el AE alcanza el óptimo.}
+\label{fig:gap}
+\end{figure}
+
+\subsection{Número de réplicas}
+\label{sec:exp-n}
+A igual número de simulaciones, menos réplicas y más generaciones rinde mejor:
+$N=10$ supera a $N=30$ en las tres instancias ($p_{\text{Holm}}=0{,}0078$),
+porque el ruido de la medición lo absorbe la selección final en dos etapas
+(Fig.~\ref{fig:replicas}). El ``$N$ creciente'' prometido en la propuesta se
+implementó y empató con $N=10$ fijo, que se mantiene por simplicidad.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.84\columnwidth]{replicas_N.png}
+\caption{Fitness final según el número de réplicas $N$, a igual presupuesto de
+simulaciones. El óptimo está en $N{=}10$.}
+\label{fig:replicas}
+\end{figure}
+
+\subsection{Operadores y modelo de evolución}
+\label{sec:exp-variantes}
+Sobre las instancias de configuración se compararon selección proporcional con
+escalado y cruzamiento por bloques (ambos peores que torneo + uniforme), y
+cinco modelos de evolución (gap generacional, estado estacionario, sharing,
+CHC, memético). Ninguno supera a la base generacional con elitismo: sharing y
+memético resultan neutros, y gap, estado estacionario y CHC, peores, porque con
+escenarios rotativos cada generación reevalúa a todos y las variantes producen
+menos hijos por evaluación o no exploran los campos reales.
+
+\subsection{Caso real: FC Barcelona 2020--2023}
+\label{sec:exp-real}
+La instancia reconstruye el plantel del FC~Barcelona desde FIFA~21, con los 16
+fichajes reales del horizonte en el mercado, y el \emph{plan real} del club:
+37 operaciones reconstruidas de Transfermarkt. La Tabla~\ref{tab:real} muestra
+el resultado con el protocolo final.
+
+\begin{table}[t]
+\centering
+\caption{Protocolo final sobre las instancias reales (parámetros calibrados, $N{=}10$, 30 corridas)}
+\label{tab:real}
+\footnotesize
+\begin{tabular}{lccc}
+\toprule
+ & chica (50) & media (150) & grande (400) \\
+\midrule
+AE (media)        & \textbf{249,62} & \pend{media} & \pend{grande} \\
+greedy            & 234,63 & \pend{} & \pend{} \\
+plan real         & 229,43 & 229,43 & 229,43 \\
+búsqueda aleatoria& 227,21 & \pend{} & \pend{} \\
+statu quo         & 195,17 & 195,17 & 195,17 \\
+\midrule
+AE vs plan real   & $+8{,}8\%$ & \pend{} & \pend{} \\
+AE vs greedy      & $+6{,}4\%$ & \pend{} & \pend{} \\
+domina al plan real& 30/30 & \pend{} & \pend{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+En la instancia chica, el plan del AE \textbf{domina al plan real en las dos
+dimensiones} (más rendimiento deportivo y menor costo) en las 30 corridas, con
+Friedman $p=7{,}8\times10^{-25}$ y Holm $p\approx 7\times10^{-9}$ contra cada
+referencia. En robustez (10.000 escenarios nuevos) el mejor plan del AE rinde
+251,7 contra 231,6 del plan real, con menor desvío. El statu quo pierde 17
+jugadores libres por vencimiento (Messi incluido) y se desploma en la tercera
+temporada: el problema real es tanto de contratos como de fichajes. El
+simulador reproduce además un hecho real: en 2022 al plan real le falta caja
+para varios fichajes en hasta el 38\% de los escenarios, lo que el club
+resolvió con las ``palancas'' económicas que el modelo no incluye.
+
+\emph{Sobre el patrimonio.} En $f_1$ el AE es muy estable entre semillas, pero
+el costo neto $f_2$ varía cientos de millones. Un análisis de sensibilidad
+mostró que los puntos son robustos a los supuestos no identificables (los
+distintos supuestos de minutos dan $+10{,}5$ a $+11{,}6$ puntos sobre el plan
+real), que la renovación no causa la dispersión, y que esta es estructural: a
+$\beta=0{,}01$ existe una franja de planes casi equivalentes en fitness con
+patrimonios distintos. Por eso la conclusión mono-objetivo se apoya en los
+puntos y el patrimonio se reporta con el frente de Pareto.
+
+\subsection{Variante multiobjetivo}
+\label{sec:exp-mo}
+A igual presupuesto, NSGA-II entrega un frente más cercano a la referencia y
+con siete veces más alternativas que la agregación con barrido de $\beta$
+(hipervolumen $0{,}92$ vs $0{,}68$, $p<10^{-4}$; distancia generacional
+$0{,}006$ vs $0{,}050$). El plan real y el statu quo quedan \emph{dominados} por
+el frente de NSGA-II en las 30 corridas (Fig.~\ref{fig:pareto}). La agregación
+gana solo en \emph{spread}, por tener menos puntos.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\columnwidth]{frente_pareto_barcelona-2020-chica.png}
+\caption{Frente de Pareto (rendimiento vs costo) de NSGA-II en el caso real.
+El plan real del club queda dominado por el frente.}
+\label{fig:pareto}
+\end{figure}
+
+\subsection{Paralelismo}
+El modelo de islas con 4 subpoblaciones es determinista respecto del
+secuencial y no cuesta calidad (islas $234{,}0$ vs panmíctico $233{,}7$,
+$p=0{,}35$). El \emph{speedup} medido con 2 hilos es $1{,}92$ (eficiencia
+$0{,}96$). \pend{Speedup con más núcleos: completar con la corrida de ClusterUY.}
+
+\subsection{Plataforma}
+Corridas finales ejecutadas en \pend{nodo/estación: completar modelo de CPU,
+núcleos, memoria y SO}, OpenJDK~21, jMetal~5.10, Apache Commons Math~3.6.1.
+
+\section{Conclusiones y trabajo futuro}
+\label{sec:conclusiones}
+
+Se formuló la planificación plurianual de un plantel como un problema de
+optimización estocástica de caja negra, y se mostró que un algoritmo evolutivo
+lo resuelve con ventaja sobre referencias algorítmicas y, lo más relevante,
+sobre el plan que un club real ejecutó: en el caso del FC~Barcelona 2020--2023,
+el AE domina al plan real en rendimiento y costo en las 30 corridas, con
+significancia fuerte. El simulador, calibrado con datos reales, reproduce por
+su cuenta fenómenos observados (la pérdida de Messi al vencer su contrato, la
+falta de caja de 2022). La variante NSGA-II entrega el compromiso completo
+entre ambición deportiva y gasto, más informativo que un único peso $\beta$.
+
+Como trabajo futuro: modelar las ``palancas'' financieras y validar el efecto
+de los minutos con datos longitudinales que permitan identificarlo; extender el
+caso a varios clubes y temporadas; e incorporar la incertidumbre del mercado
+(disponibilidad de los candidatos) de forma explícita en la representación.
+
+\begin{thebibliography}{9}
+\footnotesize
+\bibitem{goldberg} D. Goldberg, \emph{Genetic Algorithms in Search, Optimization and Machine Learning}. Addison-Wesley, 1989.
+\bibitem{deb} K. Deb et al., ``A fast elitist non-dominated sorting genetic algorithm for multi-objective optimization: NSGA-II,'' \emph{IEEE Trans. Evol. Comput.}, 6(2), 2002.
+\bibitem{eshelman} L. Eshelman and J. Schaffer, ``Real-coded genetic algorithms and interval-schemata,'' in \emph{FOGA 2}, 1993.
+\bibitem{jin} Y. Jin and J. Branke, ``Evolutionary optimization in uncertain environments: a survey,'' \emph{IEEE Trans. Evol. Comput.}, 9(3), 2005.
+\bibitem{alba} E. Alba and M. Tomassini, ``Parallelism and evolutionary algorithms,'' \emph{IEEE Trans. Evol. Comput.}, 6(5), 2002.
+\bibitem{jmetal} J. Durillo and A. Nebro, ``jMetal: a Java framework for multi-objective optimization,'' \emph{Adv. Eng. Softw.}, 42(10), 2011.
+\end{thebibliography}
+
+\end{document}

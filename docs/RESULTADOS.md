@@ -279,8 +279,57 @@ mono-objetivo con β = 0,01 queda cerca del frente (distancia normalizada
 0,08), dominado en 7 de 10 corridas por el frente de NSGA-II de la misma
 semilla, que con el mismo presupuesto explora mejor.
 
+## 11. Configuración paramétrica (§IV-A, P19)
+
+`Experimentos 24000 10 2`: factorial 3×3×3 (pC, pM, población) sobre
+conf-joven y conf-veterano, 10 ejecuciones por configuración e instancia
+(D-A19). Fuente: `resultados/factorial_configuracion.txt` (datos crudos en el
+`.csv`).
+
+| factor | nivel 1 | nivel 2 | nivel 3 |
+|---|---|---|---|
+| pC (0,6 / 0,75 / 0,9) | 221,35 | 221,71 | 222,04 |
+| pM (0,01 / 0,05 / 0,1) | 220,79 | **223,46** | 220,84 |
+| población (50 / 100 / 200) | 222,51 | 221,85 | 220,74 |
+
+- Shapiro-Wilk: 11 de 27 normales → Kruskal-Wallis H = 93,1, p = 1,8e-9.
+- Friedman con 20 bloques: p = 1,5e-50. Mejor (0,9; 0,05; 50), media 224,87;
+  no se distinguen de ella (0,75; 0,05; 50), (0,6; 0,05; 50) y (0,9; 0,05; 100).
+- La configuración usada, (0,75; 0,05; 100), queda sexta (223,59): Holm
+  p = 0,038 contra la mejor, diferencia de 1,2 a 1,4 puntos por instancia,
+  por debajo del desvío (criterio del Tema 12). Se mantiene (D-A19).
+
+## 12. Protocolo final sobre las instancias reales (informe, Tabla IV)
+
+`CompararReferencias 120000 30 barcelona-2020-{chica,media,grande}`, corrido
+por Juan en su estación (ver Plataforma).
+
+| | chica (50) | media (150) | grande (400) |
+|---|---|---|---|
+| AE (media) | **249,62** | **247,93** | **248,02** |
+| greedy | 234,63 | 235,78 | 237,16 |
+| plan real | 229,43 | 229,43 | 229,43 |
+| búsqueda aleatoria | 227,21 | 228,88 | 229,76 |
+| statu quo | 195,17 | 195,17 | 195,17 |
+| AE vs plan real | +8,8% | +8,1% | +8,1% |
+| AE vs greedy | +6,4% | +5,2% | +4,6% |
+| domina al plan real (f₁ y f₂) | 30/30 | 30/30 | 30/30 |
+
+Friedman p < 1e-23 y Holm p ≈ 7e-9 contra cada referencia. Robustez
+(10.000 escenarios): mejor plan del AE 253,8 contra 231,6 del plan real.
+Multiobjetivo con 30 corridas en barcelona-2020-chica: RHV 0,89 ± 0,04 vs
+0,62 ± 0,04, GD 0,010 vs 0,065, 31 vs 5 puntos por frente; plan real
+dominado por el frente de NSGA-II en 30 de 30 corridas
+(`resultados/mo_barcelona-2020-chica.txt`).
+
 ## Plataforma (para el informe, Tema 12)
 
-Corridas preliminares: Intel Xeon 2,1 GHz, 2 núcleos, 8 GB, Linux, OpenJDK
-21.0.12, jMetal 5.10, Apache Commons Math 3.6.1 / Lang 3.9. Las definitivas:
-completar con los datos del nodo de ClusterUY.
+- Máquina de Alen: Intel Xeon 2,3 GHz, 2 núcleos, 8 GB, Ubuntu 24.04,
+  OpenJDK 21.0.12, jMetal 5.10, Apache Commons Math 3.6.1 / Lang 3.9. Ahí se
+  corrieron los estudios de diseño, las sintéticas, el multiobjetivo y la
+  configuración paramétrica.
+- Estación de Juan: Intel Core i3-4170 (4 hilos, 3,7 GHz), 15 GiB, Fedora
+  Linux 43, OpenJDK 21, jMetal 5.10. Ahí se corrió el protocolo final de las
+  instancias reales (sección 12).
+
+No hizo falta ClusterUY (PENDIENTES P27).

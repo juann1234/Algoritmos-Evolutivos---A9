@@ -513,3 +513,40 @@ Conclusiones:
 herramienta para esa dimensión, acompañado por esta tabla de sensibilidad. Si
 se da un número de f₂ del AE mono-objetivo, que sea mediana y rango
 intercuartílico de las 30 corridas y con la advertencia del punto 3.
+
+### D-A19 · Configuración paramétrica con presupuesto reducido; se mantiene la configuración usada
+**Fecha:** 30/11/2026 · **Autor:** Alen · **Estado:** vigente
+
+El factorial 3×3×3 de la propuesta (30 ejecuciones por configuración e
+instancia con el protocolo final) son unas 30 horas-núcleo y no se llegó a
+correr en ClusterUY. Se corrió `Experimentos 24000 10 2`: 10 ejecuciones por
+configuración e instancia, 24.000 evaluaciones, 540 corridas (41 minutos en
+2 núcleos). Resultado (`resultados/factorial_configuracion.txt`):
+
+- La mutación es el factor decisivo: las 9 mejores configuraciones usan
+  pM = 0,05 (medias por nivel 220,79 / 223,46 / 220,84). pC casi no influye
+  y con este presupuesto la población chica rinde algo más.
+- Mejor configuración: (0,9; 0,05; 50), media 224,87. La usada en todos los
+  experimentos, (0,75; 0,05; 100), queda sexta con 223,59. El Wilcoxon
+  pareado con Holm las distingue (p = 0,038), pero la diferencia es de 1,2 a
+  1,4 puntos por instancia, menor que el desvío de cada configuración dentro
+  de la instancia (criterio del Tema 12: no difieren).
+
+**Decisión:** se mantiene (0,75; 0,05; 100) y se reporta así en el informe:
+cambiarla obligaría a repetir el protocolo final de las instancias reales, la
+diferencia está por debajo del criterio práctico del curso y, si algo, deja
+los resultados del AE del lado conservador. La ventaja de la población chica
+puede depender del presupuesto (con 24.000 evaluaciones da más generaciones);
+no se verificó con 120.000.
+
+### D-A20 · Las instancias sintéticas también se entregan como archivo
+**Fecha:** 30/11/2026 · **Autor:** Alen · **Estado:** vigente
+
+La consigna pide los archivos de las instancias abordadas. Las sintéticas se
+siguen generando por semilla en el código (así los números de referencia no
+dependen de un archivo), y además `ExportarInstancias` las escribe en
+`instancias/sinteticas/` con el formato de las reales. `validar.sh` (paso 11)
+verifica que el CSV leído da el mismo fitness, bit a bit, que la instancia
+generada. Las micro-instancias no se exportan porque escalan los mínimos por
+puesto, que el formato CSV no guarda; se generan en `GapMicroInstancias`.
+

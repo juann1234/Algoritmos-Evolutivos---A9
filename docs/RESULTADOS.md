@@ -302,7 +302,9 @@ conf-joven y conf-veterano, 10 ejecuciones por configuración e instancia
 ## 12. Protocolo final sobre las instancias reales (informe, Tabla IV)
 
 `CompararReferencias 120000 30 barcelona-2020-{chica,media,grande}`, corrido
-por Juan en su estación (ver Plataforma).
+en una estación de trabajo del laboratorio de FING (ver Plataforma). Salidas
+en `resultados/comparacion_barcelona-2020-{chica,media,grande}.txt` y datos
+por semilla en los `.csv` homónimos.
 
 | | chica (50) | media (150) | grande (400) |
 |---|---|---|---|
@@ -328,8 +330,9 @@ dominado por el frente de NSGA-II en 30 de 30 corridas
   OpenJDK 21.0.12, jMetal 5.10, Apache Commons Math 3.6.1 / Lang 3.9. Ahí se
   corrieron los estudios de diseño, las sintéticas, el multiobjetivo y la
   configuración paramétrica.
-- Estación de Juan: Intel Core i3-4170 (4 hilos, 3,7 GHz), 15 GiB, Fedora
-  Linux 43, OpenJDK 21, jMetal 5.10. Ahí se corrió el protocolo final de las
-  instancias reales (sección 12).
+- Estación de trabajo del laboratorio de FING (pcunix): Intel Core i3-4170
+  (4 hilos, 3,7 GHz), 15 GiB, Fedora Linux 43, OpenJDK 25, Maven 3.9.11,
+  jMetal 5.10. Ahí se corrió el protocolo final de las instancias reales
+  (sección 12).
 
 No hizo falta ClusterUY (PENDIENTES P27).

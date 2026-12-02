@@ -1,0 +1,46 @@
+============================================================================================
+Instancia 'barcelona-2020-media': 25 propios / 150 candidatos | edad media 26,0 | nivel medio 81,8 | masa salarial 226,6M de un tope de 249,3M | presupuesto 150,0M
+Presupuesto: 120000 evaluaciones por corrida con N = 10, 30 corridas por técnica estocástica
+Parámetros: calibrados con datos reales (D-J2) (β = 0,010)
+============================================================================================
+técnica                  mejor     media   mediana   desvío seg (media)    seg (sd)
+AE (jMetal)             252,35    247,93    246,75     2,29       352,1         8,0
+búsqueda aleatoria      230,28    228,88    228,77     0,62       311,3         5,4
+plan real               229,43         —         —        —           —           —
+greedy                  235,78         —         —        —        35,9           —   (14741 evaluaciones)
+statu quo               195,17         —         —        —           —           —
+
+  % de mejora del AE (media) = [f(AE) - f(OT)] / f(OT):
+    sobre la aleatoria:     +8,32%
+    sobre plan real:        +8,06%
+    sobre greedy:           +5,15%
+    sobre statu quo:       +27,04%
+
+  Desglose (f1 = utilidad deportiva, a maximizar; f2 = costo neto en M, a minimizar):
+    plan                          f1          f2 puntos (3 t.)
+    AE (jMetal)               235,41     -545,82         278,1   (media de 30 corridas)
+    plan real                 224,94      230,91         269,5
+    greedy                    232,95      486,47         276,7
+    statu quo                 193,07      205,78         232,2
+    el plan del AE domina al plan real (más f1 y menos f2) en 30 de 30 corridas
+
+  Tests (alfa = 0,05):
+    AE vs aleatoria: Mann-Whitney p = 0.0000 (significativa)
+    AE vs plan real: Wilcoxon de una muestra p = 1,863e-09; criterio Tema 12: difieren
+    AE vs greedy:    Wilcoxon de una muestra p = 1,863e-09; criterio Tema 12: difieren
+    AE vs statu quo: Wilcoxon de una muestra p = 1,863e-09; criterio Tema 12: difieren
+    Friedman (AE, aleatoria, plan real, greedy, statu quo): chi2 = 116,16, p = 3,53e-24; rangos medios 1,00 / 3,80 / 3,20 / 2,00 / 5,00
+    post-hoc de Holm (Wilcoxon pareado por semilla): AE-aleatoria 7,451e-09, AE-plan real 7,451e-09, AE-greedy 7,451e-09, AE-statu quo 7,451e-09
+
+  Robustez con 10000 simulaciones (escenarios nuevos):
+    plan                     U media  U desvío      U P5     U P95
+    mejor plan del AE         254,03      3,67    247,84    259,82
+    plan real                 231,64      4,72    223,07    238,51
+    greedy                    237,17      2,60    232,76    241,04
+    statu quo                 200,62      9,65    183,85    215,17
+
+  Evaluaciones hasta alcanzar una fracción de la mejora final del AE (mejor de la generación, escenarios de búsqueda):
+     50%: media     2372  desvío    1271
+     90%: media    33401  desvío   14981
+     99%: media    86746  desvío   21094
+  datos crudos en resultados/comparacion_barcelona-2020-media.csv

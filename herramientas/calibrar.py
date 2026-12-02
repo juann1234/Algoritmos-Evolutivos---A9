@@ -2,7 +2,7 @@
 """
 Calibración del simulador contra datos reales (PENDIENTES P17, DECISIONES D-J2).
 
-Fuentes (no se versionan por tamaño y licencia; ver README, "Datos reales"):
+Fuentes (no se versionan por tamaño y licencia; ver docs/REPRODUCIR.md, "Datos reales"):
   - EA Sports FC 24 Complete Player Dataset (Stefano Leone, Kaggle): male_players.csv
     Una foto por edición, de FIFA 15 a FC 24, tomada en septiembre, después del
     mercado de verano.

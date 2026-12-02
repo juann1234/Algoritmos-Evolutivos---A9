@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Validación rápida del proyecto: compila y corre los chequeos que no tardan.
-# Cada paso imprime los valores esperados para comparar (ver README, sección
-# "Validación").
+# Cada paso imprime los valores esperados para comparar (ver docs/REPRODUCIR.md,
+# sección "Validación", y docs/VALIDACION.md).
 set -e
 cd "$(dirname "$0")"
 

@@ -8,7 +8,8 @@ habló por fuera, todo lo que importa queda escrito en el repositorio.
 
 | documento | contenido |
 |---|---|
-| `README.md` | qué es el proyecto, cómo se compila y cómo se reproducen los experimentos |
+| `README.md` | qué es el proyecto |
+| `docs/REPRODUCIR.md` | cómo se compila, se valida y se reproduce cada experimento |
 | `REFERENCIAS.md` | qué sección del informe está implementada en qué archivo |
 | `docs/DECISIONES.md` | decisiones de modelado, metodología e implementación, con su justificación |
 | `docs/VALIDACION.md` | qué se verificó y con qué resultado |

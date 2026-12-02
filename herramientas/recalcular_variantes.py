@@ -1,7 +1,7 @@
 """Recalcula por fuera (scipy) el análisis de variantes del AE.
 
-Informe: §IV-B (análisis estadístico) — verificación independiente pedida en
-el README, paso 5 de "Lo primero: validación".
+Informe: §IV-B (análisis estadístico) — verificación independiente del análisis
+hecho en Java (docs/VALIDACION.md).
 
 Lee resultados/resultados_variantes.csv y, para cada presupuesto, compara cada
 variante contra la base con Wilcoxon de rangos con signo pareado por semilla:

@@ -1,4 +1,4 @@
-
+# Planificación plurianual de un plantel de fútbol con Algoritmos Evolutivos
 
 Proyecto final del curso **Algoritmos Evolutivos** (Facultad de Ingeniería,
 UdelaR, 2026).
@@ -29,4 +29,4 @@ El simulador se calibró con datos reales (FIFA y Transfermarkt) y se evaluó
 sobre el plantel del FC Barcelona 2020-2023, comparando el plan del AE con el
 que el club efectivamente ejecutó.
 
-
+Cómo compilar, validar y reproducir cada experimento: [`docs/REPRODUCIR.md`](docs/REPRODUCIR.md).

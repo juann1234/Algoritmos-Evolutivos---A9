@@ -76,6 +76,33 @@ final. Agregar acá cada vez que aparezca una.
 
 ## Bitácora
 
+### 01/12/2026 · Juan y Alen · datos crudos, plataforma y cierre de P20
+
+- **Datos crudos del protocolo final real** (Juan, PR #10):
+  `resultados/comparacion_barcelona-2020-{chica,media,grande}.{txt,csv}`,
+  sacados de las corridas originales. Los `.csv` tienen 30 semillas por
+  técnica y las medias coinciden con los `.txt` y con la Tabla IV.
+- **Plataforma**: el protocolo final real se corrió en una estación de trabajo
+  del laboratorio de FING (pcunix, i3-4170, Fedora 43, OpenJDK 25), no en una
+  computadora personal. Corregido en el informe, en RESULTADOS y en este
+  tablero.
+- **P20 cerrado**: `compilar.sh` con Maven 3.9.11 contra Maven Central bajó
+  jMetal a `lib/` y compiló todas las clases (con OpenJDK 25).
+- **Reescritura de `main`**: se corrigieron los mensajes de los 3 commits del
+  PR #10 y se subió `main` con `push --force`; el contenido de los archivos no
+  cambió. Para actualizar una copia: `git fetch origin && git checkout main &&
+  git reset --hard origin/main` (no `git pull`).
+- **README**: Juan lo recortó a la introducción y el problema. Las secciones de
+  compilación, validación, reproducción de experimentos y datos reales pasaron
+  a `docs/REPRODUCIR.md` (Alen), y se actualizaron las referencias que
+  apuntaban al README (`validar.sh`, `.gitignore`, `calibrar.py`,
+  `recalcular_variantes.py`, `docs/CONVENCIONES.md`).
+- **Informe** (Alen): la Tabla IV suma desvío y mejor del AE, ahora que están
+  los datos por semilla; las figuras dicen "Figura"; se sacó la nota al pie
+  con la URL, que ya está en la cabecera. Sigue en 5 páginas.
+- `./validar.sh` sobre el `main` nuevo: los 11 pasos OK, valores de referencia
+  sin cambios. Zip de entrega regenerado con `herramientas/armar_entrega.sh`.
+
 ### 30/11/2026 · Alen · cierre: integración, configuración paramétrica y revisión del informe
 
 - Integré a `main` las ramas de Juan que habían quedado afuera: P31

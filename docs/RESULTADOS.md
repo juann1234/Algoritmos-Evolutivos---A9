@@ -309,6 +309,8 @@ por semilla en los `.csv` homónimos.
 | | chica (50) | media (150) | grande (400) |
 |---|---|---|---|
 | AE (media) | **249,62** | **247,93** | **248,02** |
+| AE (desvío) | 0,27 | 2,29 | 1,25 |
+| AE (mejor) | 250,35 | 252,35 | 251,68 |
 | greedy | 234,63 | 235,78 | 237,16 |
 | plan real | 229,43 | 229,43 | 229,43 |
 | búsqueda aleatoria | 227,21 | 228,88 | 229,76 |

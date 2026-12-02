@@ -17,7 +17,7 @@ lib/
 *.iml
 .DS_Store
 
-# datos crudos de Kaggle (tamaño y licencia): ver README, "Datos reales"
+# datos crudos de Kaggle (tamaño y licencia): ver docs/REPRODUCIR.md, "Datos reales"
 datos/
 *.zip
 

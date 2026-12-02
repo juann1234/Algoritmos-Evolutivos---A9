@@ -23,6 +23,8 @@
 \makeatletter\renewcommand{\p@subsection}{\thesection-}\makeatother
 \renewcommand{\refname}{Referencias}
 \renewcommand{\tablename}{Tabla}
+
+\renewcommand{\figurename}{Figura}
 \renewcommand{\thetable}{\Roman{table}}
 \titleformat{\section}[block]{\normalfont\fontsize{10}{12}\bfseries\scshape\centering}{\thesection.}{0.5em}{}
 \titlespacing{\section}{0pt}{8pt}{4pt}
@@ -244,7 +246,7 @@ corrida (y no el global de jMetal), lo que hace reproducible cada ejecución
 aun cuando se corren en paralelo. El modelo de islas (subpoblaciones con
 migración en anillo~\cite{alba}) provee la variante paralela. El código fuente, las instancias y los datos
 crudos de todos los experimentos están disponibles en el repositorio del
-proyecto.\footnote{\url{https://github.com/juann1234/Algoritmos-Evolutivos---A9}}
+proyecto, cuya dirección figura en la cabecera.
 
 \section{Evaluación experimental}
 \label{sec:experimental}
@@ -421,6 +423,8 @@ el resultado con el protocolo final.
  & chica (50) & media (150) & grande (400) \\
 \midrule
 AE (media)        & \textbf{249,62} & \textbf{247,93} & \textbf{248,02} \\
+\quad desvío      & 0,27 & 2,29 & 1,25 \\
+\quad mejor       & 250,35 & 252,35 & 251,68 \\
 greedy            & 234,63 & 235,78 & 237,16 \\
 plan real         & 229,43 & 229,43 & 229,43 \\
 búsqueda aleatoria& 227,21 & 228,88 & 229,76 \\

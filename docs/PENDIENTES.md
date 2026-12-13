@@ -90,6 +90,8 @@ final. Agregar acá cada vez que aparezca una.
   código (falta el intercambio con otro jugador del mismo puesto); y el gap
   generacional es peor solo en conf-veterano (en conf-joven, Holm p = 0,059).
 - `informe/README.md` con la nueva numeración de tablas.
+- Juan: en las limitaciones, una frase sobre el mercado de la instancia real
+  (incluye los fichajes que el club efectivamente hizo). Sigue en 6 páginas.
 
 ### 01/12/2026 · Juan y Alen · datos crudos, plataforma y cierre de P20
 

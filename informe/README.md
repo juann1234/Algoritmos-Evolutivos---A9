@@ -25,16 +25,19 @@ cabecera `\twocolumn[...]` por `\title`, `\author` y `\maketitle`.
 
 | resultado del informe | respaldo en el repositorio |
 |---|---|
-| instancias consideradas (Tabla I) | `instancias/`, `instancias/sinteticas/`, `GeneradorInstancias` |
-| configuración paramétrica (Tabla II) | `resultados/factorial_configuracion.txt`, `ae.plantel.Experimentos` |
-| AE vs referencias, sintéticas (Tabla III) | `resultados/comparacion_preliminar.txt`, `resultados/comparacion_eval-grande.txt` |
-| caso real (Tabla IV) | `resultados/comparacion_barcelona-2020-*.csv`, `docs/RESULTADOS.md` |
+| representación (Tabla I) y ciclo del AE (Algoritmo 1) | `Cromosoma`, `Operadores`, `jmetal/AGPlantel`, `AlgoritmoEvolutivo.seleccionFinal` |
+| instancias consideradas (Tabla II) | `instancias/`, `instancias/sinteticas/`, `GeneradorInstancias` |
+| configuración paramétrica (Tabla III) | `resultados/factorial_configuracion.txt`, `ae.plantel.Experimentos` |
+| AE vs referencias, sintéticas (Tabla IV) | `resultados/comparacion_preliminar.txt`, `resultados/comparacion_eval-grande.txt` |
+| operadores y modelos de evolución (Tabla V) | `resultados/operadores_*`, `resultados/variantes_configuracion.txt`, D-A16 |
+| caso real (Tabla VI) | `resultados/comparacion_barcelona-2020-*.{txt,csv}`, `docs/RESULTADOS.md` |
+| plan del AE contra el plan real (Tabla VII) | `resultados/caso_real_barcelona_preliminar.txt` |
+| convergencia (Tabla VIII) | `resultados/comparacion_barcelona-2020-*.txt` |
+| sensibilidad del patrimonio (Tabla IX) | `resultados/p31_sensibilidad_patrimonio.txt`, D-J7 |
 | calibración con datos reales | `herramientas/calibrar.py`, DECISIONES D-J2 y D-J3 |
 | instancias y plan real | `herramientas/preparar_instancias.py`, `instancias/`, D-J4 |
-| número de réplicas (Fig. 2) | `resultados/replicas_demo.txt`, `resultados/diseno_conf-*.txt`, D-A13 |
-| GAP en micro-instancias (Fig. 1) | `resultados/gap_micro.txt`, D-A15 |
-| operadores y variantes del modelo evolutivo | `resultados/operadores_*`, `resultados/variantes_configuracion.txt`, D-A16 |
-| sensibilidad del patrimonio | `resultados/p31_sensibilidad_patrimonio.txt`, D-J7 |
-| multiobjetivo (Fig. 3) | `resultados/mo_barcelona-2020-chica.txt` y sus CSV |
+| GAP en micro-instancias (Figura 1) | `resultados/gap_micro.txt`, D-A15 |
+| número de réplicas (Figura 2) | `resultados/replicas_demo.txt`, `resultados/diseno_conf-*.txt`, D-A13 |
+| multiobjetivo (Figura 3) | `resultados/mo_barcelona-2020-chica.txt` y sus CSV |
 | paralelismo | `resultados/islas_demo.txt` |
 | tests estadísticos validados contra scipy | `ae.plantel.ValidarEstadistica` |

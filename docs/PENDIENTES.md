@@ -76,6 +76,21 @@ final. Agregar acá cada vez que aparezca una.
 
 ## Bitácora
 
+### 13/12/2026 · Alen · informe ampliado a 6 páginas
+
+- Introducción: el párrafo de organización del documento pasa a la forma
+  clásica. Resumen: "FIFA 21" pasa a "videojuego FIFA", para no confundirlo
+  con la federación.
+- Contenido nuevo, todo con datos que ya estaban en `resultados/`: tabla de
+  campos del gen, pseudocódigo del AE (Algoritmo 1) con la selección final en
+  dos etapas, tabla de operadores y modelos de evolución, plan del AE contra el
+  plan real, convergencia y sensibilidad del patrimonio, y un párrafo de
+  limitaciones en las conclusiones.
+- Corrección: la lista de los cinco operadores de mutación no coincidía con el
+  código (falta el intercambio con otro jugador del mismo puesto); y el gap
+  generacional es peor solo en conf-veterano (en conf-joven, Holm p = 0,059).
+- `informe/README.md` con la nueva numeración de tablas.
+
 ### 01/12/2026 · Juan y Alen · datos crudos, plataforma y cierre de P20
 
 - **Datos crudos del protocolo final real** (Juan, PR #10):

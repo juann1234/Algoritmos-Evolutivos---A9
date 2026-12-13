@@ -13,6 +13,15 @@
 \usepackage{microtype}
 \emergencystretch=1em
 \usepackage{xcolor}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\floatname{algorithm}{Algoritmo}
+\algrenewcommand\algorithmicrequire{\textbf{Entrada:}}
+\algrenewcommand\algorithmicwhile{\textbf{mientras}}
+\algrenewcommand\algorithmicdo{\textbf{hacer}}
+\algrenewcommand\algorithmicend{\textbf{fin}}
+\algrenewcommand\algorithmicreturn{\textbf{devolver}}
+\algrenewtext{EndWhile}{\textbf{fin mientras}}
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
 
@@ -61,7 +70,8 @@ con evolución de los atributos de cada jugador según su edad y sus minutos,
 lesiones, negociaciones que pueden fracasar y clubes rivales. La ausencia de
 una función objetivo cerrada, la epistasis entre decisiones encadenadas y el
 tamaño del espacio ($\sim 10^{293}$ configuraciones) justifican un algoritmo
-evolutivo. El simulador se calibró con datos reales (FIFA~21 y Transfermarkt) y
+evolutivo. El simulador se calibró con datos reales (del videojuego FIFA y de
+Transfermarkt) y
 se validó sobre el plantel real del FC~Barcelona 2020--2023. Sobre instancias
 reales, el AE supera al plan efectivamente ejecutado por el club en un
 \textbf{8,8\%}, dominándolo en rendimiento deportivo y costo en las 30
@@ -93,10 +103,11 @@ problema que captura la dinámica temporal que lo hace difícil, y una evaluaci�
 experimental que compara el AE no solo contra referencias algorítmicas sino
 contra el plan que un club real ejecutó.
 
-El documento sigue la estructura del curso. La Sección~\ref{sec:problema}
-describe el problema; la~\ref{sec:justificacion}, por qué un AE; la~\ref{sec:estrategia},
-la estrategia de resolución; la~\ref{sec:experimental}, la evaluación
-experimental, y la~\ref{sec:conclusiones}, las conclusiones.
+El resto del documento se organiza así: la Sección~\ref{sec:problema}
+describe el problema, la~\ref{sec:justificacion} justifica el uso de un AE,
+la~\ref{sec:estrategia} presenta la estrategia de resolución,
+la~\ref{sec:experimental} la evaluación experimental y
+la~\ref{sec:conclusiones} las conclusiones.
 
 \section{Descripción del problema}
 \label{sec:problema}
@@ -193,7 +204,30 @@ decodificador recorre las seis ventanas en orden cronológico y aplica las
 operaciones contra el estado alcanzado, descartando las inconsistentes o sin
 caja. Cada temporada se simula en dos mitades, con una ventana antes de cada
 una, de modo que las seis caen dentro del horizonte y los salarios se pagan de
-la caja en cada período.
+la caja en cada período. La Tabla~\ref{tab:gen} detalla los campos de un gen.
+La ventana y los campos contractuales solo se leen si la acción opera sobre el
+jugador: un candidato con acción \emph{ignorar} conserva esos valores sin
+efecto, y pueden reaparecer si una mutación posterior cambia la acción.
+
+\begin{table}[t]
+\centering
+\caption{Campos de un gen (un gen por jugador)}
+\label{tab:gen}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llp{0.47\columnwidth}}
+\toprule
+campo & tipo & dominio \\
+\midrule
+$a_i$ acción & entero & propio: mantener, renovar, vender, ceder, liberar; mercado: ignorar, comprar, incorporar a préstamo \\
+$w_i$ ventana & entero & 1 a 6 \\
+$d_i$ duración & entero & 1 a 5 años \\
+$s_i$ salario & real & $[0{,}7;\,1{,}6]\,\times$ salario de referencia \\
+$c_i$ cláusula & real & $[1;\,10]\,\times$ valor de mercado \\
+$\mu_i$ minutos & entero & desarrollo, rotación, titular \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Función de fitness}
 La evaluación de un individuo ejecuta $N$ simulaciones del horizonte. Cada
@@ -218,15 +252,47 @@ implementó y resultó equivalente (Sección~\ref{sec:exp-n}).
 \subsection{Operadores y restricciones}
 Selección por torneo de 3, cruzamiento uniforme a nivel de gen combinado con
 cruzamiento aritmético sobre los campos reales~\cite{eshelman}, y mutación
-por gen: con probabilidad $p_M$ se aplica a ese gen uno de cinco operadores
-(cambiar la acción, la ventana, la duración, la prioridad o perturbar los
-campos reales). Población de 100 individuos, $p_C=0{,}75$, $p_M=0{,}05$ y
+por gen: con probabilidad $p_M$ se aplica a ese gen uno de cinco operadores,
+elegido al azar: cambiar la acción dentro del dominio del jugador, mover la
+ventana una posición, perturbar salario y cláusula con ruido gaussiano
+($\sigma=0{,}10$ y $0{,}8$) y la duración en un año, cambiar la prioridad de
+minutos, o intercambiar la decisión con otro jugador del mismo puesto y
+pertenencia. Población de 100 individuos, $p_C=0{,}75$, $p_M=0{,}05$ y
 elitismo de 2 (Sección~\ref{sec:exp-conf}).
 El cupo de fichas y el tope salarial se tratan con un operador de reparación
 (se deshacen incorporaciones en orden creciente de aporte marginal); los
 mínimos por puesto, con penalización proporcional. El modelo de evolución es
 generacional con elitismo, decisión respaldada experimentalmente
-(Sección~\ref{sec:exp-variantes}).
+(Sección~\ref{sec:exp-variantes}). El Algoritmo~\ref{alg:ae} resume el ciclo
+completo, incluido el manejo del ruido.
+
+\begin{algorithm}[t]
+\caption{AE generacional con escenarios comunes}
+\label{alg:ae}
+\footnotesize
+\begin{algorithmic}[1]
+\Require instancia, presupuesto $E$ de evaluaciones, $N$, población $\mu$
+\State $P \gets$ $\mu$ planes al azar; $\Omega \gets$ $N$ escenarios
+\State evaluar $P$ sobre $\Omega$; $A \gets$ los 10 mejores de $P$
+\While{quedan al menos $\mu$ evaluaciones}
+  \State $M \gets$ $\mu-2$ padres por torneo de 3 sobre $P$
+  \State $H \gets$ cruzar pares de $M$ con prob.\ $p_C$ y mutar con $p_M$ por gen
+  \State $\Omega \gets$ $N$ escenarios nuevos \Comment{rotación}
+  \State reparar y evaluar $H$ sobre $\Omega$
+  \State reevaluar los 2 mejores de $P$ sobre $\Omega$ \Comment{élite}
+  \State $P \gets$ élite $\cup$ $H$
+  \State actualizar $A$ con los mejores de $H$
+\EndWhile
+\State remedir los planes distintos de $A$ con 100 escenarios nuevos
+\State \Return el mejor de $A$ según esa remedición
+\end{algorithmic}
+\end{algorithm}
+
+La selección final en dos etapas evita el sesgo del ganador: el mejor
+individuo de una generación suele serlo en parte por suerte con esos $N$
+escenarios, y remedir a los diez finalistas con escenarios independientes
+separa la calidad del ruido. Su costo (1.000 simulaciones) se descuenta del
+presupuesto.
 
 \subsection{Variante multiobjetivo}
 Como el peso $\beta$ es un tipo de cambio entre millones y puntos de liga que
@@ -289,6 +355,7 @@ determinista por semilla y se entregan además en CSV; las reales se construyen
 con el script de la Sección~\ref{sec:exp-real}.
 
 \subsection{Calibración con datos reales}
+\label{sec:exp-calibracion}
 El salario de referencia, el valor de mercado y la curva de evolución del nivel
 se calibraron con el \emph{EA Sports FC~24 Complete Player Dataset}~\cite{fifa}
 (una edición por año, FIFA~15 a FC~24) y \emph{Football Data from
@@ -401,14 +468,41 @@ simulaciones. El óptimo está en $N{=}10$.}
 Sobre las instancias de configuración se compararon selección proporcional con
 escalado y cruzamiento por bloques (ambos peores que torneo + uniforme), y
 cinco modelos de evolución (gap generacional, estado estacionario, sharing,
-CHC, memético). Ninguno supera a la base generacional con elitismo: sharing y
-memético resultan neutros, y gap, estado estacionario y CHC, peores, porque con
-escenarios rotativos cada generación reevalúa a todos y las variantes producen
-menos hijos por evaluación o no exploran los campos reales.
+CHC, memético). Ninguno supera a la base generacional con elitismo
+(Tabla~\ref{tab:variantes}): sharing y memético resultan neutros, estado
+estacionario y CHC son claramente peores, y el gap generacional es peor en
+conf-veterano y queda al borde en conf-joven. Con escenarios rotativos cada
+generación reevalúa a todos, así que las variantes que producen menos hijos
+por evaluación pagan más caro el ruido; CHC, además, no explora los campos
+reales. La proporcional conserva más diversidad (unos 22 genes distintos entre
+pares, contra 12 con torneo) pero con menos presión selectiva, y el cruzamiento
+por bloques genera solo 16 hijos posibles por pareja.
+
+\begin{table}[t]
+\centering
+\caption{Diferencia de la media contra la base (torneo + uniforme, generacional con elitismo); Wilcoxon pareado por semilla con Holm}
+\label{tab:variantes}
+\footnotesize
+\begin{tabular}{lcc}
+\toprule
+variante & conf-joven & conf-veterano \\
+\midrule
+proporcional con escalado$^a$ & $-3{,}80$ ($<10^{-4}$) & $-2{,}03$ ($10^{-4}$) \\
+cruzamiento por bloques$^a$   & $-3{,}49$ ($<10^{-4}$) & $-1{,}97$ ($10^{-4}$) \\
+gap generacional 50\%$^b$     & $-2{,}34$ (0,059) & $-3{,}58$ (0,012) \\
+estado estacionario$^b$       & $-23{,}51$ (0,012) & $-15{,}03$ (0,012) \\
+sharing$^b$                   & $+0{,}22$ (0,70) & $-0{,}41$ (0,38) \\
+CHC$^b$                       & $-14{,}47$ (0,012) & $-10{,}26$ (0,012) \\
+memético$^b$                  & $+0{,}93$ (0,32) & $-0{,}56$ (0,26) \\
+\bottomrule
+\multicolumn{3}{l}{\scriptsize $^a$ 20 semillas, 8.000 evaluaciones. $^b$ 10 semillas, 8.000 evaluaciones con $N{=}30$.}
+\end{tabular}
+\end{table}
 
 \subsection{Caso real: FC Barcelona 2020--2023}
 \label{sec:exp-real}
-La instancia reconstruye el plantel del FC~Barcelona desde FIFA~21, con los 16
+La instancia reconstruye el plantel del FC~Barcelona desde el videojuego
+FIFA~21, con los 16
 fichajes reales del horizonte en el mercado, y el \emph{plan real} del club:
 37 operaciones reconstruidas de Transfermarkt. La Tabla~\ref{tab:real} muestra
 el resultado con el protocolo final.
@@ -450,14 +544,93 @@ simulador reproduce además un hecho real: en 2022 al plan real le falta caja
 para varios fichajes en hasta el 38\% de los escenarios, lo que el club
 resolvió con las ``palancas'' económicas que el modelo no incluye.
 
+\emph{Qué hace distinto el AE.} El protocolo final guarda el fitness de cada
+corrida pero no el plan, así que para describirlo se usa una corrida previa con
+24.000 evaluaciones sobre barcelona-2020-chica (5 semillas, fitness medio
+247,9, a 0,7\% del protocolo final). La Tabla~\ref{tab:plan} compara su mejor
+plan con el real. El AE asegura el núcleo en la primera ventana: renueva a
+Messi por cuatro años, a ter~Stegen, F.~de~Jong, Lenglet y Dembélé, y más tarde
+a Pedri y Ansu Fati. Vende temprano a los jugadores de salario alto y poco
+aporte (Griezmann, Coutinho, Pjani\'c) y se refuerza sobre todo con préstamos
+en lugar de compras. El resultado es un rendimiento parejo en las tres
+temporadas, menos jugadores perdidos sin cobro y más del doble de caja al
+final. Tiene también una decisión discutible: libera a R.~Araujo, que en 2020
+tenía nivel 67 contra una media del plantel de 82. Es la clase de error que se espera de un modelo en el que
+el efecto de los minutos sobre el crecimiento es un supuesto
+(Sección~\ref{sec:exp-calibracion}).
+
+\begin{table}[t]
+\centering
+\caption{Plan real contra el mejor plan del AE (barcelona-2020-chica, corrida de 24.000 evaluaciones, revaluado con $N{=}200$)}
+\label{tab:plan}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}
+\toprule
+ & statu quo & plan real & AE \\
+\midrule
+puntos 2020-21 & 94,0 & 92,5 & 93,3 \\
+puntos 2021-22 & 85,7 & 88,3 & 93,3 \\
+puntos 2022-23 & 52,5 & 88,7 & 93,8 \\
+caja final (M) & 564,4 & 136,2 & 302,5 \\
+jugadores perdidos libres & 17,2 & 9,4 & 4,1 \\
+operaciones concretadas & 0 & 32,6 & 36,8 \\
+fitness & 195,17 & 229,43 & 248,19 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Convergencia.} El AE alcanza la mitad de su mejora final en unas
+1.200 a 2.400 evaluaciones y el 90\% en 19.000 a 39.000, según el tamaño
+del mercado (Tabla~\ref{tab:convergencia}). El último 10\% consume la mayor
+parte del presupuesto, algo esperable con fitness ruidoso: las mejoras finales
+son del orden del ruido de la medición y la selección necesita varias
+generaciones para confirmarlas.
+
+\begin{table}[t]
+\centering
+\caption{Evaluaciones hasta alcanzar una fracción de la mejora final del AE (media $\pm$ desvío, 30 corridas)}
+\label{tab:convergencia}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}
+\toprule
+fracción & chica & media & grande \\
+\midrule
+50\% & $1.218 \pm 393$ & $2.372 \pm 1.271$ & $2.415 \pm 858$ \\
+90\% & $19.373 \pm 6.345$ & $33.401 \pm 14.981$ & $38.642 \pm 14.198$ \\
+99\% & $82.339 \pm 24.749$ & $86.746 \pm 21.094$ & $83.967 \pm 21.698$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \emph{Sobre el patrimonio.} En $f_1$ el AE es muy estable entre semillas, pero
 el costo neto $f_2$ varía cientos de millones. Un análisis de sensibilidad
 mostró que los puntos son robustos a los supuestos no identificables (los
 distintos supuestos de minutos dan $+10{,}5$ a $+11{,}6$ puntos sobre el plan
 real), que la renovación no causa la dispersión, y que esta es estructural: a
 $\beta=0{,}01$ existe una franja de planes casi equivalentes en fitness con
-patrimonios distintos. Por eso la conclusión mono-objetivo se apoya en los
-puntos y el patrimonio se reporta con el frente de Pareto.
+patrimonios distintos (Tabla~\ref{tab:sensibilidad}). Por eso la conclusión
+mono-objetivo se apoya en los puntos y el patrimonio se reporta con el frente
+de Pareto.
+
+\begin{table}[t]
+\centering
+\caption{Sensibilidad a los supuestos no identificables (barcelona-2020-chica, 12.000 evaluaciones, 6 semillas): puntos en las tres temporadas y costo neto $f_2$ (M)}
+\label{tab:sensibilidad}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccc}
+\toprule
+supuesto & puntos AE & vs real & $f_2$ AE & domina \\
+\midrule
+minutos, efecto fuerte (base) & 280,3 & $+10{,}8$ & $-147 \pm 115$ & 6/6 \\
+minutos, efecto medio        & 279,6 & $+10{,}5$ & $26 \pm 145$ & 5/6 \\
+minutos, efecto débil        & 280,3 & $+11{,}6$ & $144 \pm 100$ & 5/6 \\
+renovar sin ganancia de nivel & 279,4 & $+11{,}0$ & $-32 \pm 151$ & 6/6 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Variante multiobjetivo}
 \label{sec:exp-mo}
@@ -524,6 +697,20 @@ significancia fuerte. El simulador, calibrado con datos reales, reproduce por
 su cuenta fenómenos observados (la pérdida de Messi al vencer su contrato, la
 falta de caja de 2022). La variante NSGA-II entrega el compromiso completo
 entre ambición deportiva y gasto, más informativo que un único peso $\beta$.
+
+El trabajo tiene limitaciones que conviene explicitar. La configuración
+paramétrica se hizo con 10 ejecuciones y 24.000 evaluaciones, no con el
+protocolo completo, y la configuración usada no es la mejor del diseño,
+aunque la diferencia esté por debajo del criterio práctico. Las instancias de
+configuración son sintéticas, mientras que las de evaluación incluyen un caso
+real, de modo que los parámetros podrían no ser óptimos para ese caso. El caso
+real es uno solo, un club y un horizonte, y la comparación con el plan real
+supone que el simulador trata igual a los dos planes: lo que el modelo no
+captura (las palancas financieras, la química del vestuario, la voluntad de
+los jugadores) afecta a ambos, pero no necesariamente en la misma medida. Por
+último, el efecto de los minutos sobre el crecimiento es un supuesto, y aunque
+los puntos resultaron robustos a él, decisiones puntuales como la de Araujo
+dependen de ese supuesto.
 
 Como trabajo futuro: modelar las ``palancas'' financieras y validar el efecto
 de los minutos con datos longitudinales que permitan identificarlo; extender el
